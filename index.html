@@ -7,8 +7,8 @@
     <style>
         :root {
             --bg-base: #07090e;
-            --bg-panel: rgba(15, 20, 32, 0.82);
-            --bg-elevated: rgba(23, 30, 48, 0.88);
+            --bg-panel: rgba(15, 20, 32, 0.88);
+            --bg-elevated: rgba(23, 30, 48, 0.9);
             --bg-input: #111726;
             --cyan: #22d3ee;
             --violet: #a855f7;
@@ -41,23 +41,34 @@
             overflow: hidden;
         }
 
+        /* Боковая панель */
         .sidebar {
-            width: 276px;
+            width: 284px;
             background: var(--bg-panel);
             backdrop-filter: blur(16px);
             border-right: 1px solid var(--line);
             display: flex;
             flex-direction: column;
-            padding: 20px 18px;
-            gap: 16px;
-            z-index: 10;
+            padding: 18px 16px;
+            gap: 14px;
+            z-index: 30;
+            transition: transform 0.22s ease;
+        }
+
+        .sidebar-backdrop {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(3, 5, 10, 0.72);
+            backdrop-filter: blur(4px);
+            z-index: 25;
         }
 
         .brand {
             display: flex;
             align-items: center;
             gap: 12px;
-            padding-bottom: 14px;
+            padding-bottom: 12px;
             border-bottom: 1px solid var(--line);
         }
 
@@ -72,6 +83,7 @@
             font-weight: 800;
             color: #07090e;
             box-shadow: 0 0 20px var(--cyan-glow);
+            flex-shrink: 0;
         }
 
         .brand-title {
@@ -89,13 +101,13 @@
 
         .new-btn {
             width: 100%;
-            padding: 12px 14px;
+            padding: 11px 14px;
             border-radius: 12px;
             border: 1px solid var(--line-bright);
             background: linear-gradient(135deg, rgba(34, 211, 238, 0.14), rgba(168, 85, 247, 0.14));
             color: var(--text);
             font-weight: 600;
-            font-size: 0.9rem;
+            font-size: 0.88rem;
             cursor: pointer;
             display: flex;
             align-items: center;
@@ -110,25 +122,88 @@
         }
 
         .section-label {
-            font-size: 0.72rem;
+            font-size: 0.7rem;
             text-transform: uppercase;
             letter-spacing: 0.08em;
             color: var(--muted);
             padding: 0 4px;
         }
 
+        /* Список всех чатов */
+        .chats-list {
+            flex: 1;
+            min-height: 90px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            padding-right: 2px;
+        }
+
+        .chat-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            padding: 9px 11px;
+            border-radius: 10px;
+            background: rgba(23, 30, 48, 0.55);
+            border: 1px solid transparent;
+            color: var(--muted);
+            font-size: 0.82rem;
+            cursor: pointer;
+            transition: 0.15s ease;
+        }
+
+        .chat-item:hover {
+            background: var(--bg-elevated);
+            color: var(--text);
+            border-color: var(--line);
+        }
+
+        .chat-item.active {
+            background: linear-gradient(135deg, rgba(34, 211, 238, 0.14), rgba(168, 85, 247, 0.14));
+            border-color: var(--line-bright);
+            color: var(--text);
+            font-weight: 600;
+        }
+
+        .chat-item-title {
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+            flex: 1;
+        }
+
+        .chat-del-btn {
+            background: transparent;
+            border: none;
+            color: var(--muted);
+            font-size: 0.78rem;
+            cursor: pointer;
+            padding: 2px 5px;
+            border-radius: 6px;
+            opacity: 0.7;
+        }
+
+        .chat-del-btn:hover {
+            color: #f87171;
+            background: rgba(248, 113, 113, 0.14);
+            opacity: 1;
+        }
+
         .capabilities {
             display: flex;
             flex-direction: column;
-            gap: 8px;
+            gap: 6px;
         }
 
         .cap-item {
             background: var(--bg-elevated);
             border: 1px solid var(--line);
             border-radius: 10px;
-            padding: 10px 12px;
-            font-size: 0.82rem;
+            padding: 8px 11px;
+            font-size: 0.78rem;
             color: var(--muted);
             display: flex;
             align-items: center;
@@ -141,10 +216,10 @@
             background: var(--bg-elevated);
             border: 1px solid var(--line);
             border-radius: 12px;
-            padding: 11px 13px;
-            font-size: 0.78rem;
+            padding: 10px 12px;
+            font-size: 0.76rem;
             color: var(--muted);
-            line-height: 1.45;
+            line-height: 1.42;
         }
 
         .dev-card strong {
@@ -152,15 +227,14 @@
         }
 
         .core-status {
-            margin-top: auto;
             background: var(--bg-elevated);
             border: 1px solid var(--line);
             border-radius: 12px;
-            padding: 12px 14px;
+            padding: 10px 12px;
             display: flex;
             align-items: center;
             justify-content: space-between;
-            font-size: 0.8rem;
+            font-size: 0.78rem;
         }
 
         .status-left {
@@ -178,7 +252,7 @@
         }
 
         .tag-online {
-            font-size: 0.7rem;
+            font-size: 0.68rem;
             padding: 2px 7px;
             border-radius: 999px;
             background: rgba(34, 211, 238, 0.14);
@@ -186,6 +260,7 @@
             border: 1px solid rgba(34, 211, 238, 0.3);
         }
 
+        /* Основной экран */
         .workspace {
             flex: 1;
             display: flex;
@@ -195,7 +270,7 @@
 
         .topbar {
             height: 60px;
-            padding: 0 18px;
+            padding: 0 16px;
             background: var(--bg-panel);
             backdrop-filter: blur(14px);
             border-bottom: 1px solid var(--line);
@@ -205,6 +280,13 @@
             gap: 10px;
         }
 
+        .topbar-left {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            min-width: 0;
+        }
+
         .topbar-title {
             font-size: 0.9rem;
             font-weight: 700;
@@ -212,6 +294,7 @@
             display: flex;
             align-items: center;
             gap: 8px;
+            white-space: nowrap;
         }
 
         .model-pill {
@@ -223,20 +306,31 @@
             color: #d8b4fe;
         }
 
+        .topbar-actions {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
         .top-btn {
             background: rgba(34, 211, 238, 0.12);
             color: var(--cyan);
             border: 1px solid rgba(34, 211, 238, 0.35);
             border-radius: 8px;
-            padding: 6px 12px;
+            padding: 6px 11px;
             font-size: 0.78rem;
             font-weight: 600;
             cursor: pointer;
             transition: 0.15s;
+            white-space: nowrap;
         }
 
         .top-btn:hover {
             background: rgba(34, 211, 238, 0.24);
+        }
+
+        .drawer-toggle {
+            display: none;
         }
 
         .chat-scroll {
@@ -362,6 +456,16 @@
         .msg.user .msg-body {
             background: rgba(34, 211, 238, 0.08);
             border-color: rgba(34, 211, 238, 0.25);
+        }
+
+        .msg-photo {
+            display: block;
+            max-width: 280px;
+            max-height: 220px;
+            border-radius: 12px;
+            margin-top: 10px;
+            border: 1px solid var(--line-bright);
+            object-fit: cover;
         }
 
         .msg-body code {
@@ -519,15 +623,174 @@
             cursor: not-allowed;
         }
 
+        /* Модальное окно аккаунта */
+        .modal-bg {
+            position: fixed;
+            inset: 0;
+            background: rgba(3, 5, 10, 0.82);
+            backdrop-filter: blur(8px);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+            z-index: 60;
+        }
+
+        .modal-card {
+            width: 100%;
+            max-width: 420px;
+            background: #0f1524;
+            border: 1px solid var(--line-bright);
+            border-radius: 18px;
+            padding: 22px;
+            box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
+        }
+
+        .modal-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 14px;
+        }
+
+        .modal-head h2 {
+            font-size: 1.1rem;
+            color: var(--cyan);
+        }
+
+        .modal-close {
+            background: transparent;
+            border: none;
+            color: var(--muted);
+            font-size: 1.1rem;
+            cursor: pointer;
+        }
+
+        .auth-tabs {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+            margin-bottom: 14px;
+        }
+
+        .auth-tab {
+            padding: 8px 10px;
+            border-radius: 10px;
+            border: 1px solid var(--line);
+            background: var(--bg-input);
+            color: var(--muted);
+            font-size: 0.84rem;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .auth-tab.active {
+            background: rgba(34, 211, 238, 0.15);
+            border-color: var(--line-bright);
+            color: var(--cyan);
+        }
+
+        .field-group {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            margin-bottom: 12px;
+        }
+
+        .field-group label {
+            font-size: 0.78rem;
+            color: var(--muted);
+        }
+
+        .field-group input {
+            width: 100%;
+            padding: 10px 12px;
+            border-radius: 10px;
+            border: 1px solid var(--line);
+            background: #07090e;
+            color: var(--text);
+            font-size: 0.9rem;
+            outline: none;
+        }
+
+        .field-group input:focus {
+            border-color: var(--cyan);
+        }
+
+        .auth-msg {
+            min-height: 20px;
+            font-size: 0.8rem;
+            margin-bottom: 12px;
+            line-height: 1.4;
+        }
+
+        .auth-msg.error { color: #f87171; }
+        .auth-msg.ok { color: #4ade80; }
+
+        .modal-btns {
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .btn-ghost {
+            padding: 9px 14px;
+            border-radius: 10px;
+            border: 1px solid var(--line);
+            background: transparent;
+            color: var(--muted);
+            cursor: pointer;
+            font-size: 0.84rem;
+        }
+
+        .btn-primary {
+            padding: 9px 16px;
+            border-radius: 10px;
+            border: none;
+            background: linear-gradient(135deg, var(--cyan), var(--violet));
+            color: #07090e;
+            font-weight: 700;
+            cursor: pointer;
+            font-size: 0.84rem;
+        }
+
+        .active-user-box {
+            background: rgba(34, 211, 238, 0.08);
+            border: 1px solid rgba(34, 211, 238, 0.25);
+            border-radius: 12px;
+            padding: 12px;
+            margin-bottom: 14px;
+            font-size: 0.84rem;
+            line-height: 1.5;
+        }
+
         @media (max-width: 820px) {
-            .sidebar { display: none; }
+            .sidebar {
+                position: fixed;
+                top: 0;
+                bottom: 0;
+                left: 0;
+                transform: translateX(-100%);
+            }
+            .sidebar.open {
+                transform: translateX(0);
+            }
+            .sidebar-backdrop.open {
+                display: block;
+            }
+            .drawer-toggle {
+                display: inline-block;
+            }
             .starters { grid-template-columns: 1fr; }
         }
     </style>
 </head>
 <body>
 
-    <aside class="sidebar">
+    <div class="sidebar-backdrop" id="sidebarBackdrop" onclick="toggleSidebar(false)"></div>
+
+    <aside class="sidebar" id="sidebar">
         <div class="brand">
             <div class="brand-mark">A</div>
             <div>
@@ -536,14 +799,17 @@
             </div>
         </div>
 
-        <button class="new-btn" onclick="resetChat()">
-            <span>✦</span> Новый диалог
+        <button class="new-btn" onclick="createNewChat()">
+            <span>✦</span> Новый чат
         </button>
+
+        <div class="section-label">Все чаты</div>
+        <div class="chats-list" id="chatsList"></div>
 
         <div class="section-label">Специализация ядра</div>
         <div class="capabilities">
             <div class="cap-item"><span>&lt;/&gt;</span><span>HTML, CSS, JS, Luau и Python</span></div>
-            <div class="cap-item"><span>📎</span><span>Файлы до 1000 КБ</span></div>
+            <div class="cap-item"><span>📎</span><span>Файлы до 1000 КБ и фото до 100 МБ</span></div>
             <div class="cap-item"><span>⚡</span><span>Идеи проектов и архитектура</span></div>
             <div class="cap-item"><span>◈</span><span>Чёткие ответы без воды</span></div>
         </div>
@@ -564,61 +830,96 @@
 
     <main class="workspace">
         <header class="topbar">
-            <div class="topbar-title">
-                <span>AETHER AI</span>
-                <span class="model-pill">PRO v4.0</span>
-            </div>
-            <button class="top-btn" onclick="resetChat()">+ Новый чат</button>
-        </header>
-
-        <div class="chat-scroll" id="chatScroll">
-            <div class="hero" id="heroScreen">
-                <h1>AETHER AI — твой рабочий интеллект</h1>
-                <p>Создано разработчиком <strong>Dazi</strong>. Нейросеть обучена Gemini. Пишу чистый код, разбираю сложные задачи и анализирую файлы до 1000 КБ.</p>
-                <div class="starters">
-                    <button class="starter-btn" onclick="sendStarter('Сделай адаптивную карточку товара в неоновом стиле на HTML и CSS с эффектом при наведении.')">
-                        <span class="starter-title">UI-компонент на HTML/CSS</span>
-                        <span class="starter-desc">Карточка с неоновым свечением и ховером</span>
-                    </button>
-                    <button class="starter-btn" onclick="sendStarter('Напиши аккуратный скрипт на Luau для Roblox Studio: система спринта с восстановлением стамины и комментариями.')">
-                        <span class="starter-title">Скрипт спринта на Luau</span>
-                        <span class="starter-desc">Стамина, плавность и пояснения кода</span>
-                    </button>
-                    <button class="starter-btn" onclick="sendStarter('Объясни, как устроен HTTP-запрос и JSON в JavaScript, на простом примере с комментариями.')">
-                        <span class="starter-title">Разбор JS и JSON</span>
-                        <span class="starter-desc">Понятно, на практике и без лишней теории</span>
-                    </button>
-                    <button class="starter-btn" onclick="sendStarter('Предложи 4 практичные идеи для веб-приложения в одном HTML-файле, которое можно выложить на GitHub Pages.')">
-                        <span class="starter-title">Идеи для GitHub Pages</span>
-                        <span class="starter-desc">Проекты, которые реально собрать самому</span>
-                    </button>
+            <div class="topbar-left">
+                <button class="top-btn drawer-toggle" onclick="toggleSidebar(true)">☰ Чаты</button>
+                <div class="topbar-title">
+                    <span>AETHER AI</span>
+                    <span class="model-pill">PRO v4.0</span>
                 </div>
             </div>
-        </div>
+            <div class="topbar-actions">
+                <button class="top-btn" onclick="createNewChat()">+ Чат</button>
+                <button class="top-btn" id="accountBtn" onclick="openAuthModal()">👤 Аккаунт</button>
+            </div>
+        </header>
+
+        <div class="chat-scroll" id="chatScroll"></div>
 
         <div class="composer-wrap">
             <div class="file-chip-row" id="fileChipRow">
                 <div class="file-chip">
                     <span id="fileChipName">файл.txt</span>
-                    <button class="file-remove" onclick="clearAttachedFile()" title="Убрать файл">✕</button>
+                    <button class="file-remove" onclick="clearAttachedFile()" title="Убрать вложение">✕</button>
                 </div>
             </div>
             <div class="composer">
-                <input type="file" id="fileInput" style="display:none" onchange="handleFileSelect(event)">
-                <button class="attach-btn" type="button" onclick="document.getElementById('fileInput').click()" title="Прикрепить файл (до 1000 КБ)">📎</button>
+                <input
+                    type="file"
+                    id="fileInput"
+                    accept="image/*,.txt,.html,.css,.js,.json,.lua,.luau,.py,.md,.csv,.xml,.yaml,.yml,.log,.ts,.jsx,.tsx,.c,.cpp"
+                    style="display:none"
+                    onchange="handleFileSelect(event)"
+                >
+                <button class="attach-btn" type="button" onclick="document.getElementById('fileInput').click()" title="Прикрепить фото (до 100 МБ) или файл (до 1000 КБ)">📎</button>
                 <textarea id="promptInput" rows="1" placeholder="Введите команду или вопрос для Aether AI..." onkeydown="onKeyDown(event)" oninput="resizeArea(this)"></textarea>
                 <button class="send-btn" id="sendBtn" onclick="sendPrompt()" title="Отправить">➤</button>
             </div>
         </div>
     </main>
 
+    <!-- Модальное окно создания и входа в аккаунт -->
+    <div class="modal-bg" id="authModal">
+        <div class="modal-card">
+            <div class="modal-head">
+                <h2 id="authModalTitle">Аккаунт AETHER AI</h2>
+                <button class="modal-close" onclick="closeAuthModal()">✕</button>
+            </div>
+
+            <div id="signedInView" style="display:none;">
+                <div class="active-user-box">
+                    Вы вошли в аккаунт: <strong id="signedInUsername" style="color:var(--cyan);"></strong><br>
+                    Все чаты привязаны к этому профилю.
+                </div>
+                <div class="modal-btns">
+                    <button class="btn-ghost" onclick="logoutAccount()">Выйти из аккаунта</button>
+                    <button class="btn-primary" onclick="closeAuthModal()">Готово</button>
+                </div>
+            </div>
+
+            <div id="guestAuthView">
+                <div class="auth-tabs">
+                    <button class="auth-tab active" id="tabLogin" onclick="switchAuthTab('login')">Войти</button>
+                    <button class="auth-tab" id="tabRegister" onclick="switchAuthTab('register')">Создать аккаунт</button>
+                </div>
+
+                <div class="field-group">
+                    <label for="authUsername">Логин</label>
+                    <input type="text" id="authUsername" placeholder="Например: dazi_user" autocomplete="username">
+                </div>
+
+                <div class="field-group">
+                    <label for="authPassword">Пароль</label>
+                    <input type="password" id="authPassword" placeholder="Введите пароль" autocomplete="current-password">
+                </div>
+
+                <div class="auth-msg" id="authMessage"></div>
+
+                <div class="modal-btns">
+                    <button class="btn-ghost" onclick="closeAuthModal()">Отмена</button>
+                    <button class="btn-primary" id="authSubmitBtn" onclick="submitAuth()">Войти</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
     <script>
         const API_KEY = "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";
         const GROQ_MODEL = "openai/gpt-oss-120b";
-        const MAX_FILE_BYTES = 1000 * 1024;
+        const MAX_TEXT_FILE_BYTES = 1000 * 1024;      // 1000 КБ для текстовых/кодовых файлов
+        const MAX_IMAGE_FILE_BYTES = 100 * 1024 * 1024; // 100 МБ для фото
 
-        let isBusy = false;
-        let attachedFile = null;
+        const ACCOUNTS_STORAGE_KEY = "aether_accounts_v1";
+        const SESSION_STORAGE_KEY = "aether_active_user_v1";
 
         const SYSTEM_INSTRUCTION = [
             "Ты — AETHER AI (версия PRO v4.0), автономный искусственный интеллект и технический ассистент, созданный разработчиком Dazi.",
@@ -626,77 +927,399 @@
             "Правила работы и стиль:",
             "1. Отвечай на русском языке, чётко, структурированно и по делу, без пустой воды.",
             "2. Когда пишешь код (HTML, CSS, JS, Luau, Python и др.), делай его рабочим, чистым и понятным, с краткими пояснениями ключевых строк.",
-            "3. Если пользователь прикрепил файл — внимательно проанализируй его содержимое и ответь с учётом контекста файла.",
+            "3. Если пользователь прикрепил файл или фото — внимательно учти переданные данные в ответе.",
             "4. Если пользователь просит решить задачу или объяснить тему — веди рассуждение шаг за шагом и давай наглядный пример."
         ].join("\n");
 
-        let chatHistory = [{ role: "system", content: SYSTEM_INSTRUCTION }];
+        let isBusy = false;
+        let attachedItem = null;
+        let authMode = "login";
+        let currentUser = localStorage.getItem(SESSION_STORAGE_KEY) || "";
+        let chatsState = { chats: [], activeChatId: null };
 
         const chatScroll = document.getElementById("chatScroll");
         const promptInput = document.getElementById("promptInput");
         const sendBtn = document.getElementById("sendBtn");
-        const heroScreen = document.getElementById("heroScreen");
         const fileChipRow = document.getElementById("fileChipRow");
         const fileChipName = document.getElementById("fileChipName");
+        const chatsListEl = document.getElementById("chatsList");
+        const accountBtn = document.getElementById("accountBtn");
 
-        function handleFileSelect(e) {
+        function toggleSidebar(forceOpen) {
+            const sidebar = document.getElementById("sidebar");
+            const backdrop = document.getElementById("sidebarBackdrop");
+            const shouldOpen = typeof forceOpen === "boolean" ? forceOpen : !sidebar.classList.contains("open");
+            sidebar.classList.toggle("open", shouldOpen);
+            backdrop.classList.toggle("open", shouldOpen);
+        }
+
+        /* --- Работа с аккаунтами --- */
+        function getAccountsMap() {
+            try {
+                return JSON.parse(localStorage.getItem(ACCOUNTS_STORAGE_KEY) || "{}");
+            } catch {
+                return {};
+            }
+        }
+
+        function saveAccountsMap(map) {
+            localStorage.setItem(ACCOUNTS_STORAGE_KEY, JSON.stringify(map));
+        }
+
+        async function hashPassword(password, salt) {
+            const encoder = new TextEncoder();
+            const data = encoder.encode(`${salt}:${password}`);
+            const digest = await crypto.subtle.digest("SHA-256", data);
+            return Array.from(new Uint8Array(digest))
+                .map(b => b.toString(16).padStart(2, "0"))
+                .join("");
+        }
+
+        function syncAccountButton() {
+            accountBtn.textContent = currentUser ? `👤 ${currentUser}` : "👤 Аккаунт";
+        }
+
+        function openAuthModal(defaultTab = "login") {
+            const modal = document.getElementById("authModal");
+            const signedInView = document.getElementById("signedInView");
+            const guestAuthView = document.getElementById("guestAuthView");
+            const authMsg = document.getElementById("authMessage");
+
+            authMsg.textContent = "";
+            authMsg.className = "auth-msg";
+            document.getElementById("authUsername").value = "";
+            document.getElementById("authPassword").value = "";
+
+            if (currentUser) {
+                signedInView.style.display = "block";
+                guestAuthView.style.display = "none";
+                document.getElementById("signedInUsername").textContent = currentUser;
+            } else {
+                signedInView.style.display = "none";
+                guestAuthView.style.display = "block";
+                switchAuthTab(defaultTab);
+            }
+
+            modal.style.display = "flex";
+        }
+
+        function closeAuthModal() {
+            document.getElementById("authModal").style.display = "none";
+        }
+
+        function switchAuthTab(mode) {
+            authMode = mode;
+            const tabLogin = document.getElementById("tabLogin");
+            const tabRegister = document.getElementById("tabRegister");
+            const submitBtn = document.getElementById("authSubmitBtn");
+            const authMsg = document.getElementById("authMessage");
+
+            authMsg.textContent = "";
+            authMsg.className = "auth-msg";
+
+            if (mode === "register") {
+                tabRegister.classList.add("active");
+                tabLogin.classList.remove("active");
+                submitBtn.textContent = "Создать аккаунт";
+            } else {
+                tabLogin.classList.add("active");
+                tabRegister.classList.remove("active");
+                submitBtn.textContent = "Войти";
+            }
+        }
+
+        async function submitAuth() {
+            const username = document.getElementById("authUsername").value.trim();
+            const password = document.getElementById("authPassword").value;
+            const authMsg = document.getElementById("authMessage");
+
+            authMsg.className = "auth-msg error";
+
+            if (!username || !password) {
+                authMsg.textContent = "Введите логин и пароль.";
+                return;
+            }
+
+            if (username.length < 3) {
+                authMsg.textContent = "Логин должен быть не короче 3 символов.";
+                return;
+            }
+
+            if (password.length < 4) {
+                authMsg.textContent = "Пароль должен быть не короче 4 символов.";
+                return;
+            }
+
+            const accounts = getAccountsMap();
+            const normalizedKey = username.toLowerCase();
+
+            if (authMode === "register") {
+                if (accounts[normalizedKey]) {
+                    authMsg.textContent = "Такой аккаунт уже существует. Переключитесь на «Войти».";
+                    return;
+                }
+
+                const salt = crypto.randomUUID ? crypto.randomUUID() : String(Date.now());
+                const passHash = await hashPassword(password, salt);
+
+                accounts[normalizedKey] = {
+                    displayName: username,
+                    salt,
+                    passHash,
+                    createdAt: Date.now()
+                };
+                saveAccountsMap(accounts);
+
+                authMsg.className = "auth-msg ok";
+                authMsg.textContent = `Аккаунт «${username}» создан! Теперь нажмите «Войти» или войдите сразу.`;
+                switchAuthTab("login");
+                document.getElementById("authUsername").value = username;
+                document.getElementById("authPassword").value = "";
+                document.getElementById("authMessage").className = "auth-msg ok";
+                document.getElementById("authMessage").textContent = "Аккаунт создан. Введите логин и пароль и нажмите «Войти».";
+                return;
+            }
+
+            // Режим входа: строгая проверка логина и пароля
+            const acc = accounts[normalizedKey];
+            if (!acc) {
+                authMsg.textContent = "Неверный логин или пароль. Вход запрещён.";
+                return;
+            }
+
+            const candidateHash = await hashPassword(password, acc.salt);
+            if (candidateHash !== acc.passHash) {
+                authMsg.textContent = "Неверный логин или пароль. Вход запрещён.";
+                return;
+            }
+
+            currentUser = acc.displayName;
+            localStorage.setItem(SESSION_STORAGE_KEY, currentUser);
+            syncAccountButton();
+            loadChatsForCurrentUser();
+            renderAll();
+            closeAuthModal();
+        }
+
+        function logoutAccount() {
+            currentUser = "";
+            localStorage.removeItem(SESSION_STORAGE_KEY);
+            syncAccountButton();
+            loadChatsForCurrentUser();
+            renderAll();
+            closeAuthModal();
+        }
+
+        /* --- Управление чатами и боковой панелью --- */
+        function getChatsStorageKey() {
+            const owner = currentUser ? currentUser.toLowerCase() : "guest";
+            return `aether_chats_${owner}_v1`;
+        }
+
+        function makeNewChatObject(title = "Новый чат") {
+            return {
+                id: "chat_" + Date.now() + "_" + Math.random().toString(36).slice(2, 7),
+                title,
+                messages: [] // { role: 'user'|'assistant', displayText, payloadText, imagePreview }
+            };
+        }
+
+        function saveChatsState() {
+            try {
+                localStorage.setItem(getChatsStorageKey(), JSON.stringify(chatsState));
+            } catch {
+                // Игнорируем переполнение localStorage при очень больших превью
+            }
+        }
+
+        function loadChatsForCurrentUser() {
+            try {
+                const raw = localStorage.getItem(getChatsStorageKey());
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    if (Array.isArray(parsed.chats) && parsed.chats.length > 0) {
+                        chatsState = parsed;
+                        if (!chatsState.chats.some(c => c.id === chatsState.activeChatId)) {
+                            chatsState.activeChatId = chatsState.chats[0].id;
+                        }
+                        return;
+                    }
+                }
+            } catch {
+                // Создаём чат по умолчанию
+            }
+
+            const firstChat = makeNewChatObject("Новый чат");
+            chatsState = {
+                chats: [firstChat],
+                activeChatId: firstChat.id
+            };
+            saveChatsState();
+        }
+
+        function getActiveChat() {
+            let chat = chatsState.chats.find(c => c.id === chatsState.activeChatId);
+            if (!chat) {
+                chat = makeNewChatObject("Новый чат");
+                chatsState.chats.unshift(chat);
+                chatsState.activeChatId = chat.id;
+            }
+            return chat;
+        }
+
+        function createNewChat() {
+            if (isBusy) return;
+            clearAttachedFile();
+            const chat = makeNewChatObject("Новый чат");
+            chatsState.chats.unshift(chat);
+            chatsState.activeChatId = chat.id;
+            saveChatsState();
+            renderAll();
+            toggleSidebar(false);
+        }
+
+        function selectChat(chatId) {
+            if (isBusy) return;
+            clearAttachedFile();
+            chatsState.activeChatId = chatId;
+            saveChatsState();
+            renderAll();
+            toggleSidebar(false);
+        }
+
+        function deleteChat(event, chatId) {
+            event.stopPropagation();
+            if (isBusy) return;
+
+            chatsState.chats = chatsState.chats.filter(c => c.id !== chatId);
+            if (chatsState.chats.length === 0) {
+                const fallback = makeNewChatObject("Новый чат");
+                chatsState.chats.push(fallback);
+                chatsState.activeChatId = fallback.id;
+            } else if (chatsState.activeChatId === chatId) {
+                chatsState.activeChatId = chatsState.chats[0].id;
+            }
+            saveChatsState();
+            renderAll();
+        }
+
+        function renderChatsSidebar() {
+            chatsListEl.innerHTML = "";
+            chatsState.chats.forEach((chat, index) => {
+                const item = document.createElement("div");
+                item.className = `chat-item ${chat.id === chatsState.activeChatId ? "active" : ""}`;
+                item.onclick = () => selectChat(chat.id);
+
+                const titleSpan = document.createElement("span");
+                titleSpan.className = "chat-item-title";
+                titleSpan.textContent = chat.title || `Чат ${index + 1}`;
+
+                const delBtn = document.createElement("button");
+                delBtn.className = "chat-del-btn";
+                delBtn.title = "Удалить чат";
+                delBtn.textContent = "✕";
+                delBtn.onclick = (e) => deleteChat(e, chat.id);
+
+                item.appendChild(titleSpan);
+                item.appendChild(delBtn);
+                chatsListEl.appendChild(item);
+            });
+        }
+
+        /* --- Вложения: фото до 100 МБ и файлы до 1000 КБ --- */
+        function formatSizeMb(bytes) {
+            if (bytes >= 1024 * 1024) {
+                return (bytes / (1024 * 1024)).toFixed(1) + " МБ";
+            }
+            return Math.max(1, Math.round(bytes / 1024)) + " КБ";
+        }
+
+        function buildCompactImagePreview(file) {
+            return new Promise((resolve) => {
+                const objectUrl = URL.createObjectURL(file);
+                const img = new Image();
+                img.onload = () => {
+                    const maxSide = 640;
+                    let { width, height } = img;
+                    if (width > maxSide || height > maxSide) {
+                        if (width > height) {
+                            height = Math.round((height * maxSide) / width);
+                            width = maxSide;
+                        } else {
+                            width = Math.round((width * maxSide) / height);
+                            height = maxSide;
+                        }
+                    }
+                    const canvas = document.createElement("canvas");
+                    canvas.width = width;
+                    canvas.height = height;
+                    const ctx = canvas.getContext("2d");
+                    ctx.drawImage(img, 0, 0, width, height);
+                    const dataUrl = canvas.toDataURL("image/jpeg", 0.72);
+                    URL.revokeObjectURL(objectUrl);
+                    resolve({ dataUrl, origWidth: img.width, origHeight: img.height });
+                };
+                img.onerror = () => {
+                    URL.revokeObjectURL(objectUrl);
+                    resolve({ dataUrl: "", origWidth: 0, origHeight: 0 });
+                };
+                img.src = objectUrl;
+            });
+        }
+
+        async function handleFileSelect(e) {
             const file = e.target.files?.[0];
+            e.target.value = "";
             if (!file) return;
 
-            if (file.size > MAX_FILE_BYTES) {
-                alert("Файл слишком большой (максимум 1000 КБ).");
-                e.target.value = "";
+            const isImage = file.type.startsWith("image/") || /\.(png|jpe?g|webp|gif|bmp)$/i.test(file.name);
+
+            if (isImage) {
+                if (file.size > MAX_IMAGE_FILE_BYTES) {
+                    alert("Фото слишком большое. Максимум — 100 МБ.");
+                    return;
+                }
+                const preview = await buildCompactImagePreview(file);
+                attachedItem = {
+                    type: "image",
+                    name: file.name,
+                    sizeLabel: formatSizeMb(file.size),
+                    previewUrl: preview.dataUrl,
+                    dimensions: preview.origWidth && preview.origHeight ? `${preview.origWidth}x${preview.origHeight}` : "неизвестно"
+                };
+                fileChipName.textContent = `🖼️ ${file.name} (${attachedItem.sizeLabel})`;
+                fileChipRow.style.display = "flex";
+                return;
+            }
+
+            if (file.size > MAX_TEXT_FILE_BYTES) {
+                alert("Файл слишком большой. Максимум для текстовых/кодовых файлов — 1000 КБ.");
                 return;
             }
 
             const reader = new FileReader();
             reader.onload = () => {
-                attachedFile = {
+                attachedItem = {
+                    type: "file",
                     name: file.name,
+                    sizeLabel: formatSizeMb(file.size),
                     content: String(reader.result || "")
                 };
-                fileChipName.textContent = `📄 ${file.name}`;
+                fileChipName.textContent = `📄 ${file.name} (${attachedItem.sizeLabel})`;
                 fileChipRow.style.display = "flex";
             };
             reader.readAsText(file);
-            e.target.value = "";
         }
 
         function clearAttachedFile() {
-            attachedFile = null;
+            attachedItem = null;
             fileChipRow.style.display = "none";
             fileChipName.textContent = "";
         }
 
-        function resizeArea(el) {
-            el.style.height = "auto";
-            el.style.height = Math.min(el.scrollHeight, 150) + "px";
-        }
-
-        function onKeyDown(e) {
-            if (e.key === "Enter" && !e.shiftKey) {
-                e.preventDefault();
-                sendPrompt();
-            }
-        }
-
-        function sendStarter(text) {
-            if (isBusy) return;
-            promptInput.value = text;
-            sendPrompt();
-        }
-
-        function resetChat() {
-            if (isBusy) return;
-            chatHistory = [{ role: "system", content: SYSTEM_INSTRUCTION }];
-            clearAttachedFile();
-            chatScroll.innerHTML = "";
-            chatScroll.appendChild(heroScreen);
-            heroScreen.style.display = "block";
-        }
-
+        /* --- Рендер диалога --- */
         function escapeHtml(str) {
-            return str
+            return String(str || "")
                 .replace(/&/g, "&amp;")
                 .replace(/</g, "&lt;")
                 .replace(/>/g, "&gt;");
@@ -704,7 +1327,7 @@
 
         function renderMarkdown(rawText) {
             const codeBlocks = [];
-            let text = rawText.replace(/```([a-zA-Z0-9_-]*)\n?([\s\S]*?)```/g, (_, lang, code) => {
+            let text = String(rawText || "").replace(/```([a-zA-Z0-9_-]*)\n?([\s\S]*?)```/g, (_, lang, code) => {
                 const idx = codeBlocks.length;
                 const cleanLang = (lang || "code").trim();
                 const safeCode = escapeHtml(code.replace(/^\n+|\n+$/g, ""));
@@ -735,52 +1358,155 @@
             });
         }
 
-        function addMessage(role, contentText) {
-            if (heroScreen) heroScreen.style.display = "none";
+        function renderHeroScreen() {
+            const whoText = currentUser ? `Аккаунт: <strong>${escapeHtml(currentUser)}</strong>. ` : "";
+            chatScroll.innerHTML = `
+                <div class="hero" id="heroScreen">
+                    <h1>AETHER AI — твой рабочий интеллект</h1>
+                    <p>${whoText}Создано разработчиком <strong>Dazi</strong>. Нейросеть обучена Gemini. Пишу чистый код, разбираю файлы до 1000 КБ и принимаю фото до 100 МБ.</p>
+                    <div class="starters">
+                        <button class="starter-btn" onclick="sendStarter('Сделай адаптивную карточку товара в неоновом стиле на HTML и CSS с эффектом при наведении.')">
+                            <span class="starter-title">UI-компонент на HTML/CSS</span>
+                            <span class="starter-desc">Карточка с неоновым свечением и ховером</span>
+                        </button>
+                        <button class="starter-btn" onclick="sendStarter('Напиши аккуратный скрипт на Luau для Roblox Studio: система спринта с восстановлением стамины и комментариями.')">
+                            <span class="starter-title">Скрипт спринта на Luau</span>
+                            <span class="starter-desc">Стамина, плавность и пояснения кода</span>
+                        </button>
+                        <button class="starter-btn" onclick="sendStarter('Объясни, как устроен HTTP-запрос и JSON в JavaScript, на простом примере с комментариями.')">
+                            <span class="starter-title">Разбор JS и JSON</span>
+                            <span class="starter-desc">Понятно, на практике и без лишней теории</span>
+                        </button>
+                        <button class="starter-btn" onclick="sendStarter('Предложи 4 практичные идеи для веб-приложения в одном HTML-файле, которое можно выложить на GitHub Pages.')">
+                            <span class="starter-title">Идеи для GitHub Pages</span>
+                            <span class="starter-desc">Проекты, которые реально собрать самому</span>
+                        </button>
+                    </div>
+                </div>
+            `;
+        }
 
+        function createMessageElement(role, contentText, imagePreview = "") {
             const row = document.createElement("div");
-            row.className = `msg ${role}`;
+            row.className = `msg ${role === "assistant" ? "ai" : "user"}`;
 
             const avatar = document.createElement("div");
             avatar.className = "msg-avatar";
-            avatar.textContent = role === "user" ? "ТЫ" : "AI";
+            avatar.textContent = role === "assistant" ? "AI" : "ТЫ";
 
             const body = document.createElement("div");
             body.className = "msg-body";
             body.innerHTML = renderMarkdown(contentText);
 
+            if (imagePreview) {
+                const img = document.createElement("img");
+                img.className = "msg-photo";
+                img.src = imagePreview;
+                img.alt = "Прикреплённое фото";
+                body.appendChild(img);
+            }
+
             row.appendChild(avatar);
             row.appendChild(body);
-            chatScroll.appendChild(row);
-            chatScroll.scrollTop = chatScroll.scrollHeight;
+            return { row, body };
+        }
 
-            return body;
+        function renderActiveChat() {
+            const activeChat = getActiveChat();
+            chatScroll.innerHTML = "";
+
+            if (!activeChat.messages || activeChat.messages.length === 0) {
+                renderHeroScreen();
+                return;
+            }
+
+            activeChat.messages.forEach(m => {
+                const { row } = createMessageElement(m.role, m.displayText, m.imagePreview || "");
+                chatScroll.appendChild(row);
+            });
+            chatScroll.scrollTop = chatScroll.scrollHeight;
+        }
+
+        function renderAll() {
+            renderChatsSidebar();
+            renderActiveChat();
+        }
+
+        function resizeArea(el) {
+            el.style.height = "auto";
+            el.style.height = Math.min(el.scrollHeight, 150) + "px";
+        }
+
+        function onKeyDown(e) {
+            if (e.key === "Enter" && !e.shiftKey) {
+                e.preventDefault();
+                sendPrompt();
+            }
+        }
+
+        function sendStarter(text) {
+            if (isBusy) return;
+            promptInput.value = text;
+            sendPrompt();
+        }
+
+        function buildApiMessages(activeChat) {
+            const list = [{ role: "system", content: SYSTEM_INSTRUCTION }];
+            activeChat.messages.forEach(m => {
+                list.push({
+                    role: m.role === "assistant" ? "assistant" : "user",
+                    content: m.payloadText || m.displayText
+                });
+            });
+            return list;
         }
 
         async function sendPrompt() {
             const text = promptInput.value.trim();
-            if ((!text && !attachedFile) || isBusy) return;
+            if ((!text && !attachedItem) || isBusy) return;
 
             isBusy = true;
             sendBtn.disabled = true;
             promptInput.value = "";
             promptInput.style.height = "auto";
 
-            const currentFile = attachedFile;
+            const currentItem = attachedItem;
             clearAttachedFile();
 
-            const visibleUserText = currentFile
-                ? `${text || "Разбери прикреплённый файл:"}\n\n[Файл: ${currentFile.name}]`
-                : text;
+            const activeChat = getActiveChat();
 
-            const payloadContent = currentFile
-                ? `${text || "Проанализируй содержимое файла и помоги по нему."}\n\n--- Файл: ${currentFile.name} ---\n${currentFile.content}`
-                : text;
+            let displayText = text;
+            let payloadText = text;
+            let imagePreview = "";
 
-            addMessage("user", visibleUserText);
-            const aiBody = addMessage("ai", "Анализирую запрос...");
+            if (currentItem) {
+                if (currentItem.type === "image") {
+                    imagePreview = currentItem.previewUrl || "";
+                    displayText = `${text || "Отправил фото:"}\n\n[Фото: ${currentItem.name}, ${currentItem.sizeLabel}]`;
+                    payloadText = `${text || "Пользователь прикрепил фото. Помоги с задачей или дай рекомендации."}\n\n[Прикреплено фото: ${currentItem.name}, размер: ${currentItem.sizeLabel}, разрешение: ${currentItem.dimensions}]`;
+                } else {
+                    displayText = `${text || "Разбери прикреплённый файл:"}\n\n[Файл: ${currentItem.name}, ${currentItem.sizeLabel}]`;
+                    payloadText = `${text || "Проанализируй содержимое файла и помоги по нему."}\n\n--- Файл: ${currentItem.name} (${currentItem.sizeLabel}) ---\n${currentItem.content}`;
+                }
+            }
 
-            chatHistory.push({ role: "user", content: payloadContent });
+            if (activeChat.messages.length === 0) {
+                const rawTitle = text || (currentItem ? currentItem.name : "Новый чат");
+                activeChat.title = rawTitle.slice(0, 32);
+            }
+
+            activeChat.messages.push({
+                role: "user",
+                displayText,
+                payloadText,
+                imagePreview
+            });
+            saveChatsState();
+            renderAll();
+
+            const tempAi = createMessageElement("assistant", "Анализирую запрос...");
+            chatScroll.appendChild(tempAi.row);
+            chatScroll.scrollTop = chatScroll.scrollHeight;
 
             try {
                 const res = await fetch("https://api.groq.com/openai/v1/chat/completions", {
@@ -791,7 +1517,7 @@
                     },
                     body: JSON.stringify({
                         model: GROQ_MODEL,
-                        messages: chatHistory,
+                        messages: buildApiMessages(activeChat),
                         temperature: 0.7
                     })
                 });
@@ -807,11 +1533,17 @@
                     throw new Error("Пустой ответ от ядра");
                 }
 
-                chatHistory.push({ role: "assistant", content: reply });
-                aiBody.innerHTML = renderMarkdown(reply);
+                activeChat.messages.push({
+                    role: "assistant",
+                    displayText: reply,
+                    payloadText: reply
+                });
+                saveChatsState();
+                tempAi.body.innerHTML = renderMarkdown(reply);
             } catch (err) {
-                chatHistory.pop();
-                aiBody.innerHTML = `<span style="color: #f87171;">Ошибка ядра: ${escapeHtml(err.message)}</span>`;
+                activeChat.messages.pop();
+                saveChatsState();
+                tempAi.body.innerHTML = `<span style="color: #f87171;">Ошибка ядра: ${escapeHtml(err.message)}</span>`;
             } finally {
                 isBusy = false;
                 sendBtn.disabled = false;
@@ -819,6 +1551,11 @@
                 chatScroll.scrollTop = chatScroll.scrollHeight;
             }
         }
+
+        /* Инициализация */
+        syncAccountButton();
+        loadChatsForCurrentUser();
+        renderAll();
     </script>
 </body>
 </html>
