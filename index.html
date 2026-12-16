@@ -129,7 +129,6 @@
             padding: 0 4px;
         }
 
-        /* Список всех чатов */
         .chats-list {
             flex: 1;
             min-height: 90px;
@@ -269,8 +268,8 @@
         }
 
         .topbar {
-            height: 60px;
-            padding: 0 16px;
+            min-height: 60px;
+            padding: 8px 14px;
             background: var(--bg-panel);
             backdrop-filter: blur(14px);
             border-bottom: 1px solid var(--line);
@@ -298,18 +297,20 @@
         }
 
         .model-pill {
-            font-size: 0.72rem;
-            padding: 4px 9px;
+            font-size: 0.7rem;
+            padding: 3px 8px;
             border-radius: 8px;
             background: rgba(168, 85, 247, 0.15);
             border: 1px solid rgba(168, 85, 247, 0.35);
             color: #d8b4fe;
+            white-space: nowrap;
         }
 
         .topbar-actions {
             display: flex;
             align-items: center;
             gap: 8px;
+            flex-shrink: 0;
         }
 
         .top-btn {
@@ -623,148 +624,6 @@
             cursor: not-allowed;
         }
 
-        /* Модальное окно аккаунта */
-        .modal-bg {
-            position: fixed;
-            inset: 0;
-            background: rgba(3, 5, 10, 0.82);
-            backdrop-filter: blur(8px);
-            display: none;
-            align-items: center;
-            justify-content: center;
-            padding: 16px;
-            z-index: 60;
-        }
-
-        .modal-card {
-            width: 100%;
-            max-width: 420px;
-            background: #0f1524;
-            border: 1px solid var(--line-bright);
-            border-radius: 18px;
-            padding: 22px;
-            box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
-        }
-
-        .modal-head {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            margin-bottom: 14px;
-        }
-
-        .modal-head h2 {
-            font-size: 1.1rem;
-            color: var(--cyan);
-        }
-
-        .modal-close {
-            background: transparent;
-            border: none;
-            color: var(--muted);
-            font-size: 1.1rem;
-            cursor: pointer;
-        }
-
-        .auth-tabs {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 8px;
-            margin-bottom: 14px;
-        }
-
-        .auth-tab {
-            padding: 8px 10px;
-            border-radius: 10px;
-            border: 1px solid var(--line);
-            background: var(--bg-input);
-            color: var(--muted);
-            font-size: 0.84rem;
-            font-weight: 600;
-            cursor: pointer;
-        }
-
-        .auth-tab.active {
-            background: rgba(34, 211, 238, 0.15);
-            border-color: var(--line-bright);
-            color: var(--cyan);
-        }
-
-        .field-group {
-            display: flex;
-            flex-direction: column;
-            gap: 6px;
-            margin-bottom: 12px;
-        }
-
-        .field-group label {
-            font-size: 0.78rem;
-            color: var(--muted);
-        }
-
-        .field-group input {
-            width: 100%;
-            padding: 10px 12px;
-            border-radius: 10px;
-            border: 1px solid var(--line);
-            background: #07090e;
-            color: var(--text);
-            font-size: 0.9rem;
-            outline: none;
-        }
-
-        .field-group input:focus {
-            border-color: var(--cyan);
-        }
-
-        .auth-msg {
-            min-height: 20px;
-            font-size: 0.8rem;
-            margin-bottom: 12px;
-            line-height: 1.4;
-        }
-
-        .auth-msg.error { color: #f87171; }
-        .auth-msg.ok { color: #4ade80; }
-
-        .modal-btns {
-            display: flex;
-            justify-content: flex-end;
-            gap: 10px;
-            flex-wrap: wrap;
-        }
-
-        .btn-ghost {
-            padding: 9px 14px;
-            border-radius: 10px;
-            border: 1px solid var(--line);
-            background: transparent;
-            color: var(--muted);
-            cursor: pointer;
-            font-size: 0.84rem;
-        }
-
-        .btn-primary {
-            padding: 9px 16px;
-            border-radius: 10px;
-            border: none;
-            background: linear-gradient(135deg, var(--cyan), var(--violet));
-            color: #07090e;
-            font-weight: 700;
-            cursor: pointer;
-            font-size: 0.84rem;
-        }
-
-        .active-user-box {
-            background: rgba(34, 211, 238, 0.08);
-            border: 1px solid rgba(34, 211, 238, 0.25);
-            border-radius: 12px;
-            padding: 12px;
-            margin-bottom: 14px;
-            font-size: 0.84rem;
-            line-height: 1.5;
-        }
-
         @media (max-width: 820px) {
             .sidebar {
                 position: fixed;
@@ -781,6 +640,9 @@
             }
             .drawer-toggle {
                 display: inline-block;
+            }
+            .model-pill {
+                display: none;
             }
             .starters { grid-template-columns: 1fr; }
         }
@@ -839,7 +701,6 @@
             </div>
             <div class="topbar-actions">
                 <button class="top-btn" onclick="createNewChat()">+ Чат</button>
-                <button class="top-btn" id="accountBtn" onclick="openAuthModal()">👤 Аккаунт</button>
             </div>
         </header>
 
@@ -867,59 +728,13 @@
         </div>
     </main>
 
-    <!-- Модальное окно создания и входа в аккаунт -->
-    <div class="modal-bg" id="authModal">
-        <div class="modal-card">
-            <div class="modal-head">
-                <h2 id="authModalTitle">Аккаунт AETHER AI</h2>
-                <button class="modal-close" onclick="closeAuthModal()">✕</button>
-            </div>
-
-            <div id="signedInView" style="display:none;">
-                <div class="active-user-box">
-                    Вы вошли в аккаунт: <strong id="signedInUsername" style="color:var(--cyan);"></strong><br>
-                    Все чаты привязаны к этому профилю.
-                </div>
-                <div class="modal-btns">
-                    <button class="btn-ghost" onclick="logoutAccount()">Выйти из аккаунта</button>
-                    <button class="btn-primary" onclick="closeAuthModal()">Готово</button>
-                </div>
-            </div>
-
-            <div id="guestAuthView">
-                <div class="auth-tabs">
-                    <button class="auth-tab active" id="tabLogin" onclick="switchAuthTab('login')">Войти</button>
-                    <button class="auth-tab" id="tabRegister" onclick="switchAuthTab('register')">Создать аккаунт</button>
-                </div>
-
-                <div class="field-group">
-                    <label for="authUsername">Логин</label>
-                    <input type="text" id="authUsername" placeholder="Например: dazi_user" autocomplete="username">
-                </div>
-
-                <div class="field-group">
-                    <label for="authPassword">Пароль</label>
-                    <input type="password" id="authPassword" placeholder="Введите пароль" autocomplete="current-password">
-                </div>
-
-                <div class="auth-msg" id="authMessage"></div>
-
-                <div class="modal-btns">
-                    <button class="btn-ghost" onclick="closeAuthModal()">Отмена</button>
-                    <button class="btn-primary" id="authSubmitBtn" onclick="submitAuth()">Войти</button>
-                </div>
-            </div>
-        </div>
-    </div>
-
     <script>
         const API_KEY = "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";
         const GROQ_MODEL = "openai/gpt-oss-120b";
         const MAX_TEXT_FILE_BYTES = 1000 * 1024;      // 1000 КБ для текстовых/кодовых файлов
         const MAX_IMAGE_FILE_BYTES = 100 * 1024 * 1024; // 100 МБ для фото
 
-        const ACCOUNTS_STORAGE_KEY = "aether_accounts_v1";
-        const SESSION_STORAGE_KEY = "aether_active_user_v1";
+        const CHATS_STORAGE_KEY = "aether_chats_simple_v1";
 
         const SYSTEM_INSTRUCTION = [
             "Ты — AETHER AI (версия PRO v4.0), автономный искусственный интеллект и технический ассистент, созданный разработчиком Dazi.",
@@ -927,14 +742,13 @@
             "Правила работы и стиль:",
             "1. Отвечай на русском языке, чётко, структурированно и по делу, без пустой воды.",
             "2. Когда пишешь код (HTML, CSS, JS, Luau, Python и др.), делай его рабочим, чистым и понятным, с краткими пояснениями ключевых строк.",
-            "3. Если пользователь прикрепил файл или фото — внимательно учти переданные данные в ответе.",
-            "4. Если пользователь просит решить задачу или объяснить тему — веди рассуждение шаг за шагом и давай наглядный пример."
+            "3. Если пользователь прикрепил текстовый или кодовый файл — внимательно проанализируй его содержимое и ответь по делу.",
+            "4. Если пользователь прикрепил фото, прямо скажи, что текущее ядро работает только с текстом и не видит пиксели напрямую, поэтому предложи переписать или вставить текст/условие с фото текстом — не выдумывай содержимое картинки.",
+            "5. Если пользователь просит решить задачу или объяснить тему — веди рассуждение шаг за шагом и давай наглядный пример."
         ].join("\n");
 
         let isBusy = false;
         let attachedItem = null;
-        let authMode = "login";
-        let currentUser = localStorage.getItem(SESSION_STORAGE_KEY) || "";
         let chatsState = { chats: [], activeChatId: null };
 
         const chatScroll = document.getElementById("chatScroll");
@@ -943,7 +757,6 @@
         const fileChipRow = document.getElementById("fileChipRow");
         const fileChipName = document.getElementById("fileChipName");
         const chatsListEl = document.getElementById("chatsList");
-        const accountBtn = document.getElementById("accountBtn");
 
         function toggleSidebar(forceOpen) {
             const sidebar = document.getElementById("sidebar");
@@ -953,188 +766,25 @@
             backdrop.classList.toggle("open", shouldOpen);
         }
 
-        /* --- Работа с аккаунтами --- */
-        function getAccountsMap() {
-            try {
-                return JSON.parse(localStorage.getItem(ACCOUNTS_STORAGE_KEY) || "{}");
-            } catch {
-                return {};
-            }
-        }
-
-        function saveAccountsMap(map) {
-            localStorage.setItem(ACCOUNTS_STORAGE_KEY, JSON.stringify(map));
-        }
-
-        async function hashPassword(password, salt) {
-            const encoder = new TextEncoder();
-            const data = encoder.encode(`${salt}:${password}`);
-            const digest = await crypto.subtle.digest("SHA-256", data);
-            return Array.from(new Uint8Array(digest))
-                .map(b => b.toString(16).padStart(2, "0"))
-                .join("");
-        }
-
-        function syncAccountButton() {
-            accountBtn.textContent = currentUser ? `👤 ${currentUser}` : "👤 Аккаунт";
-        }
-
-        function openAuthModal(defaultTab = "login") {
-            const modal = document.getElementById("authModal");
-            const signedInView = document.getElementById("signedInView");
-            const guestAuthView = document.getElementById("guestAuthView");
-            const authMsg = document.getElementById("authMessage");
-
-            authMsg.textContent = "";
-            authMsg.className = "auth-msg";
-            document.getElementById("authUsername").value = "";
-            document.getElementById("authPassword").value = "";
-
-            if (currentUser) {
-                signedInView.style.display = "block";
-                guestAuthView.style.display = "none";
-                document.getElementById("signedInUsername").textContent = currentUser;
-            } else {
-                signedInView.style.display = "none";
-                guestAuthView.style.display = "block";
-                switchAuthTab(defaultTab);
-            }
-
-            modal.style.display = "flex";
-        }
-
-        function closeAuthModal() {
-            document.getElementById("authModal").style.display = "none";
-        }
-
-        function switchAuthTab(mode) {
-            authMode = mode;
-            const tabLogin = document.getElementById("tabLogin");
-            const tabRegister = document.getElementById("tabRegister");
-            const submitBtn = document.getElementById("authSubmitBtn");
-            const authMsg = document.getElementById("authMessage");
-
-            authMsg.textContent = "";
-            authMsg.className = "auth-msg";
-
-            if (mode === "register") {
-                tabRegister.classList.add("active");
-                tabLogin.classList.remove("active");
-                submitBtn.textContent = "Создать аккаунт";
-            } else {
-                tabLogin.classList.add("active");
-                tabRegister.classList.remove("active");
-                submitBtn.textContent = "Войти";
-            }
-        }
-
-        async function submitAuth() {
-            const username = document.getElementById("authUsername").value.trim();
-            const password = document.getElementById("authPassword").value;
-            const authMsg = document.getElementById("authMessage");
-
-            authMsg.className = "auth-msg error";
-
-            if (!username || !password) {
-                authMsg.textContent = "Введите логин и пароль.";
-                return;
-            }
-
-            if (username.length < 3) {
-                authMsg.textContent = "Логин должен быть не короче 3 символов.";
-                return;
-            }
-
-            if (password.length < 4) {
-                authMsg.textContent = "Пароль должен быть не короче 4 символов.";
-                return;
-            }
-
-            const accounts = getAccountsMap();
-            const normalizedKey = username.toLowerCase();
-
-            if (authMode === "register") {
-                if (accounts[normalizedKey]) {
-                    authMsg.textContent = "Такой аккаунт уже существует. Переключитесь на «Войти».";
-                    return;
-                }
-
-                const salt = crypto.randomUUID ? crypto.randomUUID() : String(Date.now());
-                const passHash = await hashPassword(password, salt);
-
-                accounts[normalizedKey] = {
-                    displayName: username,
-                    salt,
-                    passHash,
-                    createdAt: Date.now()
-                };
-                saveAccountsMap(accounts);
-
-                authMsg.className = "auth-msg ok";
-                authMsg.textContent = `Аккаунт «${username}» создан! Теперь нажмите «Войти» или войдите сразу.`;
-                switchAuthTab("login");
-                document.getElementById("authUsername").value = username;
-                document.getElementById("authPassword").value = "";
-                document.getElementById("authMessage").className = "auth-msg ok";
-                document.getElementById("authMessage").textContent = "Аккаунт создан. Введите логин и пароль и нажмите «Войти».";
-                return;
-            }
-
-            // Режим входа: строгая проверка логина и пароля
-            const acc = accounts[normalizedKey];
-            if (!acc) {
-                authMsg.textContent = "Неверный логин или пароль. Вход запрещён.";
-                return;
-            }
-
-            const candidateHash = await hashPassword(password, acc.salt);
-            if (candidateHash !== acc.passHash) {
-                authMsg.textContent = "Неверный логин или пароль. Вход запрещён.";
-                return;
-            }
-
-            currentUser = acc.displayName;
-            localStorage.setItem(SESSION_STORAGE_KEY, currentUser);
-            syncAccountButton();
-            loadChatsForCurrentUser();
-            renderAll();
-            closeAuthModal();
-        }
-
-        function logoutAccount() {
-            currentUser = "";
-            localStorage.removeItem(SESSION_STORAGE_KEY);
-            syncAccountButton();
-            loadChatsForCurrentUser();
-            renderAll();
-            closeAuthModal();
-        }
-
-        /* --- Управление чатами и боковой панелью --- */
-        function getChatsStorageKey() {
-            const owner = currentUser ? currentUser.toLowerCase() : "guest";
-            return `aether_chats_${owner}_v1`;
-        }
-
         function makeNewChatObject(title = "Новый чат") {
             return {
                 id: "chat_" + Date.now() + "_" + Math.random().toString(36).slice(2, 7),
                 title,
-                messages: [] // { role: 'user'|'assistant', displayText, payloadText, imagePreview }
+                messages: []
             };
         }
 
         function saveChatsState() {
             try {
-                localStorage.setItem(getChatsStorageKey(), JSON.stringify(chatsState));
+                localStorage.setItem(CHATS_STORAGE_KEY, JSON.stringify(chatsState));
             } catch {
-                // Игнорируем переполнение localStorage при очень больших превью
+                // Игнорируем ошибку квоты хранилища
             }
         }
 
-        function loadChatsForCurrentUser() {
+        function loadChatsState() {
             try {
-                const raw = localStorage.getItem(getChatsStorageKey());
+                const raw = localStorage.getItem(CHATS_STORAGE_KEY);
                 if (raw) {
                     const parsed = JSON.parse(raw);
                     if (Array.isArray(parsed.chats) && parsed.chats.length > 0) {
@@ -1146,7 +796,7 @@
                     }
                 }
             } catch {
-                // Создаём чат по умолчанию
+                // Создаём новый чат
             }
 
             const firstChat = makeNewChatObject("Новый чат");
@@ -1226,8 +876,7 @@
             });
         }
 
-        /* --- Вложения: фото до 100 МБ и файлы до 1000 КБ --- */
-        function formatSizeMb(bytes) {
+        function formatSizeLabel(bytes) {
             if (bytes >= 1024 * 1024) {
                 return (bytes / (1024 * 1024)).toFixed(1) + " МБ";
             }
@@ -1283,7 +932,7 @@
                 attachedItem = {
                     type: "image",
                     name: file.name,
-                    sizeLabel: formatSizeMb(file.size),
+                    sizeLabel: formatSizeLabel(file.size),
                     previewUrl: preview.dataUrl,
                     dimensions: preview.origWidth && preview.origHeight ? `${preview.origWidth}x${preview.origHeight}` : "неизвестно"
                 };
@@ -1302,7 +951,7 @@
                 attachedItem = {
                     type: "file",
                     name: file.name,
-                    sizeLabel: formatSizeMb(file.size),
+                    sizeLabel: formatSizeLabel(file.size),
                     content: String(reader.result || "")
                 };
                 fileChipName.textContent = `📄 ${file.name} (${attachedItem.sizeLabel})`;
@@ -1317,7 +966,6 @@
             fileChipName.textContent = "";
         }
 
-        /* --- Рендер диалога --- */
         function escapeHtml(str) {
             return String(str || "")
                 .replace(/&/g, "&amp;")
@@ -1359,11 +1007,10 @@
         }
 
         function renderHeroScreen() {
-            const whoText = currentUser ? `Аккаунт: <strong>${escapeHtml(currentUser)}</strong>. ` : "";
             chatScroll.innerHTML = `
                 <div class="hero" id="heroScreen">
                     <h1>AETHER AI — твой рабочий интеллект</h1>
-                    <p>${whoText}Создано разработчиком <strong>Dazi</strong>. Нейросеть обучена Gemini. Пишу чистый код, разбираю файлы до 1000 КБ и принимаю фото до 100 МБ.</p>
+                    <p>Создано разработчиком <strong>Dazi</strong>. Нейросеть обучена Gemini. Пишу чистый код, разбираю файлы до 1000 КБ и принимаю фото до 100 МБ.</p>
                     <div class="starters">
                         <button class="starter-btn" onclick="sendStarter('Сделай адаптивную карточку товара в неоновом стиле на HTML и CSS с эффектом при наведении.')">
                             <span class="starter-title">UI-компонент на HTML/CSS</span>
@@ -1483,7 +1130,7 @@
                 if (currentItem.type === "image") {
                     imagePreview = currentItem.previewUrl || "";
                     displayText = `${text || "Отправил фото:"}\n\n[Фото: ${currentItem.name}, ${currentItem.sizeLabel}]`;
-                    payloadText = `${text || "Пользователь прикрепил фото. Помоги с задачей или дай рекомендации."}\n\n[Прикреплено фото: ${currentItem.name}, размер: ${currentItem.sizeLabel}, разрешение: ${currentItem.dimensions}]`;
+                    payloadText = `${text || "Пользователь прикрепил фото."}\n\n[Внимание: пользователь прикрепил фото ${currentItem.name} (${currentItem.sizeLabel}, ${currentItem.dimensions}), но текущая модель не получает изображение напрямую. Честно скажи, что не видишь картинку, и попроси скинуть текст/условие с фото.]`;
                 } else {
                     displayText = `${text || "Разбери прикреплённый файл:"}\n\n[Файл: ${currentItem.name}, ${currentItem.sizeLabel}]`;
                     payloadText = `${text || "Проанализируй содержимое файла и помоги по нему."}\n\n--- Файл: ${currentItem.name} (${currentItem.sizeLabel}) ---\n${currentItem.content}`;
@@ -1552,9 +1199,7 @@
             }
         }
 
-        /* Инициализация */
-        syncAccountButton();
-        loadChatsForCurrentUser();
+        loadChatsState();
         renderAll();
     </script>
 </body>
