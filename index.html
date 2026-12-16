@@ -144,15 +144,9 @@
             border-radius: 12px;
             padding: 12px 14px;
             display: flex;
-            flex-direction: column;
-            gap: 10px;
-            font-size: 0.8rem;
-        }
-
-        .status-row {
-            display: flex;
             align-items: center;
             justify-content: space-between;
+            font-size: 0.8rem;
         }
 
         .status-left {
@@ -169,25 +163,13 @@
             box-shadow: 0 0 10px #22c55e;
         }
 
-        .pulse.offline {
-            background: #f59e0b;
-            box-shadow: 0 0 10px #f59e0b;
-        }
-
-        .key-btn {
-            background: rgba(34, 211, 238, 0.12);
+        .tag-online {
+            font-size: 0.7rem;
+            padding: 2px 7px;
+            border-radius: 999px;
+            background: rgba(34, 211, 238, 0.14);
             color: var(--cyan);
-            border: 1px solid rgba(34, 211, 238, 0.35);
-            border-radius: 8px;
-            padding: 6px 10px;
-            font-size: 0.78rem;
-            font-weight: 600;
-            cursor: pointer;
-            transition: 0.15s;
-        }
-
-        .key-btn:hover {
-            background: rgba(34, 211, 238, 0.24);
+            border: 1px solid rgba(34, 211, 238, 0.3);
         }
 
         .workspace {
@@ -225,6 +207,22 @@
             background: rgba(168, 85, 247, 0.15);
             border: 1px solid rgba(168, 85, 247, 0.35);
             color: #d8b4fe;
+        }
+
+        .top-btn {
+            background: rgba(34, 211, 238, 0.12);
+            color: var(--cyan);
+            border: 1px solid rgba(34, 211, 238, 0.35);
+            border-radius: 8px;
+            padding: 6px 12px;
+            font-size: 0.78rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.15s;
+        }
+
+        .top-btn:hover {
+            background: rgba(34, 211, 238, 0.24);
         }
 
         .chat-scroll {
@@ -457,82 +455,6 @@
             cursor: not-allowed;
         }
 
-        .modal-bg {
-            position: fixed;
-            inset: 0;
-            background: rgba(3, 5, 10, 0.8);
-            backdrop-filter: blur(6px);
-            display: none;
-            align-items: center;
-            justify-content: center;
-            padding: 16px;
-            z-index: 50;
-        }
-
-        .modal-card {
-            width: 100%;
-            max-width: 420px;
-            background: #0f1524;
-            border: 1px solid var(--line-bright);
-            border-radius: 18px;
-            padding: 22px;
-            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6);
-        }
-
-        .modal-card h2 {
-            font-size: 1.1rem;
-            margin-bottom: 8px;
-            color: var(--cyan);
-        }
-
-        .modal-card p {
-            font-size: 0.84rem;
-            color: var(--muted);
-            line-height: 1.5;
-            margin-bottom: 14px;
-        }
-
-        .modal-card input {
-            width: 100%;
-            padding: 11px 12px;
-            border-radius: 10px;
-            border: 1px solid var(--line);
-            background: #07090e;
-            color: var(--text);
-            font-size: 0.9rem;
-            margin-bottom: 16px;
-            outline: none;
-        }
-
-        .modal-card input:focus {
-            border-color: var(--cyan);
-        }
-
-        .modal-btns {
-            display: flex;
-            justify-content: flex-end;
-            gap: 10px;
-        }
-
-        .btn-ghost {
-            padding: 9px 14px;
-            border-radius: 10px;
-            border: 1px solid var(--line);
-            background: transparent;
-            color: var(--muted);
-            cursor: pointer;
-        }
-
-        .btn-primary {
-            padding: 9px 16px;
-            border-radius: 10px;
-            border: none;
-            background: linear-gradient(135deg, var(--cyan), var(--violet));
-            color: #07090e;
-            font-weight: 700;
-            cursor: pointer;
-        }
-
         @media (max-width: 820px) {
             .sidebar { display: none; }
             .starters { grid-template-columns: 1fr; }
@@ -563,13 +485,11 @@
         </div>
 
         <div class="core-status">
-            <div class="status-row">
-                <div class="status-left">
-                    <div class="pulse offline" id="statusPulse"></div>
-                    <span id="statusLabel">Ожидает ключ</span>
-                </div>
+            <div class="status-left">
+                <div class="pulse"></div>
+                <span>Ядро активно</span>
             </div>
-            <button class="key-btn" onclick="openKeyModal()">🔑 Настроить ключ ядра</button>
+            <span class="tag-online">ONLINE</span>
         </div>
     </aside>
 
@@ -579,16 +499,13 @@
                 <span>AETHER AI</span>
                 <span class="model-pill">PRO v4.0</span>
             </div>
-            <div style="display:flex; gap:8px;">
-                <button class="key-btn" onclick="resetChat()">+ Чат</button>
-                <button class="key-btn" onclick="openKeyModal()">🔑 API Ключ</button>
-            </div>
+            <button class="top-btn" onclick="resetChat()">+ Новый чат</button>
         </header>
 
         <div class="chat-scroll" id="chatScroll">
             <div class="hero" id="heroScreen">
                 <h1>AETHER AI — твой рабочий интеллект</h1>
-                <p>Пишу чистый код, разбираю сложные задачи, помогаю с проектами на GitHub, скриптами и идеями. Вставь ключ вверху — и погнали.</p>
+                <p>Пишу чистый код, разбираю сложные задачи, помогаю с проектами на GitHub, скриптами и идеями. Спрашивай что угодно.</p>
                 <div class="starters">
                     <button class="starter-btn" onclick="sendStarter('Сделай адаптивную карточку товара в неоновом стиле на HTML и CSS с эффектом при наведении.')">
                         <span class="starter-title">UI-компонент на HTML/CSS</span>
@@ -618,21 +535,10 @@
         </div>
     </main>
 
-    <div class="modal-bg" id="keyModal">
-        <div class="modal-card">
-            <h2>Подключение ядра AETHER AI</h2>
-            <p>Вставь свой ключ Groq (начинается с <code>gsk_...</code>). Он сохранится только в твоём браузере.</p>
-            <input type="password" id="keyField" placeholder="gsk_...">
-            <div class="modal-btns">
-                <button class="btn-ghost" onclick="closeKeyModal()">Отмена</button>
-                <button class="btn-primary" onclick="saveKey()">Сохранить</button>
-            </div>
-        </div>
-    </div>
-
     <script>
+        const API_KEY = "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";
         const GROQ_MODEL = "llama-3.3-70b-versatile";
-        let apiKey = localStorage.getItem("aether_groq_key") || "";
+
         let isBusy = false;
 
         const SYSTEM_INSTRUCTION = [
@@ -650,35 +556,6 @@
         const promptInput = document.getElementById("promptInput");
         const sendBtn = document.getElementById("sendBtn");
         const heroScreen = document.getElementById("heroScreen");
-
-        function syncStatus() {
-            const pulse = document.getElementById("statusPulse");
-            const label = document.getElementById("statusLabel");
-            if (apiKey && apiKey.trim()) {
-                pulse.classList.remove("offline");
-                label.textContent = "Ядро подключено";
-            } else {
-                pulse.classList.add("offline");
-                label.textContent = "Ожидает ключ";
-            }
-        }
-        syncStatus();
-
-        function openKeyModal() {
-            document.getElementById("keyField").value = apiKey;
-            document.getElementById("keyModal").style.display = "flex";
-        }
-
-        function closeKeyModal() {
-            document.getElementById("keyModal").style.display = "none";
-        }
-
-        function saveKey() {
-            apiKey = document.getElementById("keyField").value.trim();
-            localStorage.setItem("aether_groq_key", apiKey);
-            syncStatus();
-            closeKeyModal();
-        }
 
         function resizeArea(el) {
             el.style.height = "auto";
@@ -772,11 +649,6 @@
             const text = promptInput.value.trim();
             if (!text || isBusy) return;
 
-            if (!apiKey || !apiKey.trim()) {
-                openKeyModal();
-                return;
-            }
-
             isBusy = true;
             sendBtn.disabled = true;
             promptInput.value = "";
@@ -792,7 +664,7 @@
                     method: "POST",
                     headers: {
                         "Content-Type": "application/json",
-                        "Authorization": `Bearer ${apiKey.trim()}`
+                        "Authorization": `Bearer ${API_KEY.trim()}`
                     },
                     body: JSON.stringify({
                         model: GROQ_MODEL,
@@ -816,7 +688,7 @@
                 aiBody.innerHTML = renderMarkdown(reply);
             } catch (err) {
                 chatHistory.pop();
-                aiBody.innerHTML = `<span style="color: #f87171;">Ошибка ядра: ${escapeHtml(err.message)}. Проверь ключ через кнопку «🔑 API Ключ».</span>`;
+                aiBody.innerHTML = `<span style="color: #f87171;">Ошибка ядра: ${escapeHtml(err.message)}</span>`;
             } finally {
                 isBusy = false;
                 sendBtn.disabled = false;
