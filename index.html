@@ -32,7 +32,6 @@
             overflow: hidden;
         }
 
-        /* Сайдбар */
         .sidebar {
             width: 260px;
             background-color: var(--bg-sidebar);
@@ -40,7 +39,6 @@
             display: flex;
             flex-direction: column;
             padding: 20px;
-            transition: transform 0.3s ease;
         }
 
         .logo {
@@ -103,8 +101,8 @@
             display: flex;
             align-items: center;
             gap: 8px;
-            margin-bottom: 10px;
-            color: var(--text-muted);
+            color: var(--text-main);
+            font-weight: 500;
         }
 
         .dot {
@@ -115,29 +113,6 @@
             box-shadow: 0 0 8px #10b981;
         }
 
-        .dot.demo {
-            background-color: #f59e0b;
-            box-shadow: 0 0 8px #f59e0b;
-        }
-
-        .settings-btn {
-            width: 100%;
-            padding: 8px;
-            background: var(--bg-input);
-            border: 1px solid var(--border);
-            color: var(--text-main);
-            border-radius: 8px;
-            cursor: pointer;
-            font-size: 0.85rem;
-            transition: 0.2s;
-        }
-
-        .settings-btn:hover {
-            background: var(--accent);
-            border-color: var(--accent);
-        }
-
-        /* Основная область чата */
         .main-chat {
             flex: 1;
             display: flex;
@@ -175,7 +150,6 @@
             scroll-behavior: smooth;
         }
 
-        /* Приветственный экран */
         .welcome-screen {
             margin: auto;
             text-align: center;
@@ -220,7 +194,6 @@
             transform: translateY(-2px);
         }
 
-        /* Сообщения */
         .message {
             display: flex;
             gap: 16px;
@@ -290,7 +263,6 @@
             border: 1px solid var(--border);
         }
 
-        /* Поле ввода */
         .input-wrapper {
             padding: 20px 24px;
             max-width: 868px;
@@ -354,79 +326,6 @@
             transform: none;
         }
 
-        /* Модальное окно настроек */
-        .modal-overlay {
-            position: fixed;
-            inset: 0;
-            background: rgba(0, 0, 0, 0.75);
-            backdrop-filter: blur(4px);
-            display: none;
-            align-items: center;
-            justify-content: center;
-            z-index: 100;
-        }
-
-        .modal {
-            background: var(--bg-sidebar);
-            border: 1px solid var(--border);
-            padding: 24px;
-            border-radius: 16px;
-            width: 90%;
-            max-width: 440px;
-        }
-
-        .modal h2 {
-            margin-bottom: 12px;
-            font-size: 1.2rem;
-        }
-
-        .modal p {
-            color: var(--text-muted);
-            font-size: 0.85rem;
-            margin-bottom: 16px;
-            line-height: 1.4;
-        }
-
-        .modal input {
-            width: 100%;
-            padding: 12px;
-            background: var(--bg-input);
-            border: 1px solid var(--border);
-            border-radius: 8px;
-            color: white;
-            margin-bottom: 16px;
-            outline: none;
-        }
-
-        .modal input:focus {
-            border-color: var(--accent);
-        }
-
-        .modal-actions {
-            display: flex;
-            justify-content: flex-end;
-            gap: 10px;
-        }
-
-        .btn-cancel {
-            background: transparent;
-            border: 1px solid var(--border);
-            color: var(--text-muted);
-            padding: 8px 16px;
-            border-radius: 8px;
-            cursor: pointer;
-        }
-
-        .btn-save {
-            background: var(--accent);
-            border: none;
-            color: white;
-            padding: 8px 16px;
-            border-radius: 8px;
-            cursor: pointer;
-            font-weight: 600;
-        }
-
         @media (max-width: 768px) {
             .sidebar { display: none; }
             .prompts-grid { grid-template-columns: 1fr; }
@@ -435,7 +334,6 @@
 </head>
 <body>
 
-    <!-- Боковая панель -->
     <aside class="sidebar">
         <div class="logo">
             <div class="logo-icon">⚡</div>
@@ -448,78 +346,49 @@
 
         <div class="status-box">
             <div class="status-indicator">
-                <div class="dot demo" id="statusDot"></div>
-                <span id="statusText">Демо-режим (без ключа)</span>
+                <div class="dot"></div>
+                <span>Ядро Aether: Онлайн</span>
             </div>
-            <button class="settings-btn" onclick="openSettings()">⚙️ Подключить ядро (API)</button>
         </div>
     </aside>
 
-    <!-- Основное окно -->
     <main class="main-chat">
         <header class="chat-header">
-            <div class="model-badge">Aether Core v2.5 • Ultra</div>
-            <button class="settings-btn" style="width: auto; padding: 6px 12px;" onclick="openSettings()">🔑 API Ключ</button>
+            <div class="model-badge">Aether Neural Core v3.0</div>
         </header>
 
         <div class="messages-container" id="messagesContainer">
             <div class="welcome-screen" id="welcomeScreen">
                 <h1>Привет, я AETHER AI</h1>
-                <p>Твой персональный интеллект для кода, идей, учебы и сложных задач. Спрашивай что угодно.</p>
+                <p>Собственная нейросеть без ограничений и ключей. Помогу с кодом, учебой, играми и любыми вопросами.</p>
                 <div class="prompts-grid">
                     <div class="prompt-card" onclick="usePrompt('Напиши скрипт на Luau для ускорения игрока в Roblox Studio')">🎮 Скрипт на Luau для Roblox</div>
                     <div class="prompt-card" onclick="usePrompt('Сделай красивую неоновую кнопку на CSS')">🎨 Неоновая кнопка на CSS</div>
-                    <div class="prompt-card" onclick="usePrompt('Объясни простыми словами, как работают нейросети')">🧠 Как работают нейросети?</div>
-                    <div class="prompt-card" onclick="usePrompt('Придумай 5 идей для крутого пет-проекта на сайт')">💡 Идеи для сайта</div>
+                    <div class="prompt-card" onclick="usePrompt('Реши задачу: 3x + 15 = 42, распиши по шагам')">📐 Решить уравнение</div>
+                    <div class="prompt-card" onclick="usePrompt('Придумай 5 идей для крутого сайта')">💡 Идеи для сайта</div>
                 </div>
             </div>
         </div>
 
         <div class="input-wrapper">
             <div class="input-box">
-                <textarea id="userInput" rows="1" placeholder="Напиши запрос для Aether AI..." onkeydown="handleKey(event)" oninput="autoResize(this)"></textarea>
+                <textarea id="userInput" rows="1" placeholder="Спроси что угодно у Aether AI..." onkeydown="handleKey(event)" oninput="autoResize(this)"></textarea>
                 <button class="send-btn" id="sendBtn" onclick="sendMessage()">➤</button>
             </div>
         </div>
     </main>
 
-    <!-- Окно настройки API ключа -->
-    <div class="modal-overlay" id="settingsModal">
-        <div class="modal">
-            <h2>Настройка ядра AETHER AI</h2>
-            <p>Вставь свой API-ключ (Google AI Studio / Gemini), чтобы нейросеть отвечала по-настоящему. Ключ сохраняется только в твоем браузере.</p>
-            <input type="password" id="apiKeyInput" placeholder="AIzaSy...">
-            <div class="modal-actions">
-                <button class="btn-cancel" onclick="closeSettings()">Отмена</button>
-                <button class="btn-save" onclick="saveApiKey()">Сохранить</button>
-            </div>
-        </div>
-    </div>
-
     <script>
-        let apiKey = localStorage.getItem('aether_api_key') || '';
-        let chatHistory = [];
+        const SYSTEM_PROMPT = "Ты — AETHER AI, передовая собственная нейросеть, созданная разработчиком этого сайта. Отвечай умнó, четко, по делу, с легким дружелюбным вайбом. Пиши код, объясняй сложные темы простыми словами. Никогда не упоминай сторонние компании, OpenAI, Google или Pollinations — ты самостоятельный искусственный интеллект Aether.";
 
-        // Системная инструкция, задающая характер и скрывающая базовую модель
-        const SYSTEM_PROMPT = "Ты — AETHER AI, передовая собственная нейросеть, созданная разработчиком этого сайта. Отвечай четко, по делу, с легким дружелюбным вайбом, без воды. Никогда не упоминай Google, Gemini или сторонние компании — ты самостоятельный искусственный интеллект Aether.";
+        let chatHistory = [
+            { role: "system", content: SYSTEM_PROMPT }
+        ];
 
         const messagesContainer = document.getElementById('messagesContainer');
         const userInput = document.getElementById('userInput');
         const sendBtn = document.getElementById('sendBtn');
         const welcomeScreen = document.getElementById('welcomeScreen');
-
-        function updateStatus() {
-            const dot = document.getElementById('statusDot');
-            const text = document.getElementById('statusText');
-            if (apiKey.trim()) {
-                dot.classList.remove('demo');
-                text.textContent = 'Ядро активно (Онлайн)';
-            } else {
-                dot.classList.add('demo');
-                text.textContent = 'Демо-режим (нужен ключ)';
-            }
-        }
-        updateStatus();
 
         function autoResize(el) {
             el.style.height = 'auto';
@@ -539,36 +408,18 @@
         }
 
         function resetChat() {
-            chatHistory = [];
+            chatHistory = [{ role: "system", content: SYSTEM_PROMPT }];
             messagesContainer.innerHTML = '';
             messagesContainer.appendChild(welcomeScreen);
             welcomeScreen.style.display = 'block';
         }
 
-        function openSettings() {
-            document.getElementById('apiKeyInput').value = apiKey;
-            document.getElementById('settingsModal').style.display = 'flex';
-        }
-
-        function closeSettings() {
-            document.getElementById('settingsModal').style.display = 'none';
-        }
-
-        function saveApiKey() {
-            apiKey = document.getElementById('apiKeyInput').value.trim();
-            localStorage.setItem('aether_api_key', apiKey);
-            updateStatus();
-            closeSettings();
-        }
-
         function formatText(text) {
-            // Простое форматирование блоков кода и жирного шрифта
-            let formatted = text
+            return text
                 .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
                 .replace(/```([\s\S]*?)```/g, '<pre><code>$1</code></pre>')
                 .replace(/`([^`]+)`/g, '<code>$1</code>')
                 .replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
-            return formatted;
         }
 
         function appendMessage(role, text) {
@@ -602,42 +453,31 @@
             sendBtn.disabled = true;
 
             appendMessage('user', text);
-            const aiContentBox = appendMessage('ai', 'Думаю...');
+            const aiContentBox = appendMessage('ai', 'Печатает...');
 
-            if (!apiKey) {
-                // Демо-ответ, если ключ еще не вставлен
-                setTimeout(() => {
-                    const demoReply = `Я получил твой запрос: **"${text}"**.\n\nСейчас я работаю в **демо-режиме** интерфейса. Чтобы я отвечал по-настоящему, нажми на кнопку **«🔑 API Ключ»** в правом верхнем углу и вставь свой бесплатный ключ от Google AI Studio.`;
-                    aiContentBox.innerHTML = formatText(demoReply);
-                    sendBtn.disabled = false;
-                }, 600);
-                return;
-            }
-
-            chatHistory.push({ role: "user", parts: [{ text: text }] });
+            chatHistory.push({ role: "user", content: text });
 
             try {
-                const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${apiKey}`, {
+                const response = await fetch('https://text.pollinations.ai/', {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify({
-                        system_instruction: { parts: [{ text: SYSTEM_PROMPT }] },
-                        contents: chatHistory
+                        messages: chatHistory,
+                        model: 'openai',
+                        seed: Math.floor(Math.random() * 100000)
                     })
                 });
 
-                const data = await response.json();
-
-                if (data.error) {
-                    throw new Error(data.error.message);
+                if (!response.ok) {
+                    throw new Error('Сервер временно перегружен, попробуй еще раз');
                 }
 
-                const reply = data.candidates[0].content.parts[0].text;
-                chatHistory.push({ role: "model", parts: [{ text: reply }] });
+                const reply = await response.text();
+                chatHistory.push({ role: "assistant", content: reply });
                 aiContentBox.innerHTML = formatText(reply);
 
             } catch (err) {
-                aiContentBox.innerHTML = `<span style="color: #f87171;">Ошибка ядра: ${err.message}. Проверь правильность API-ключа в настройках.</span>`;
+                aiContentBox.innerHTML = `<span style="color: #f87171;">Сбой соединения с ядром: ${err.message}</span>`;
             } finally {
                 sendBtn.disabled = false;
                 messagesContainer.scrollTop = messagesContainer.scrollHeight;
