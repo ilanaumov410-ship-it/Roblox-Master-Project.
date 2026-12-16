@@ -403,22 +403,72 @@
             background: linear-gradient(to top, var(--bg-base) 65%, transparent);
         }
 
+        .file-chip-row {
+            max-width: 840px;
+            margin: 0 auto 8px;
+            display: none;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .file-chip {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: rgba(168, 85, 247, 0.16);
+            border: 1px solid rgba(168, 85, 247, 0.4);
+            color: #f3e8ff;
+            border-radius: 10px;
+            padding: 6px 12px;
+            font-size: 0.8rem;
+        }
+
+        .file-remove {
+            background: transparent;
+            border: none;
+            color: var(--cyan);
+            font-weight: 700;
+            cursor: pointer;
+            font-size: 0.9rem;
+            line-height: 1;
+        }
+
         .composer {
             max-width: 840px;
             margin: 0 auto;
             background: var(--bg-input);
             border: 1px solid var(--line);
             border-radius: 18px;
-            padding: 9px 11px 9px 15px;
+            padding: 9px 11px 9px 12px;
             display: flex;
             align-items: flex-end;
-            gap: 10px;
+            gap: 8px;
             transition: 0.2s ease;
         }
 
         .composer:focus-within {
             border-color: var(--line-bright);
             box-shadow: 0 0 24px var(--cyan-glow);
+        }
+
+        .attach-btn {
+            width: 38px;
+            height: 38px;
+            border-radius: 12px;
+            border: 1px solid var(--line);
+            background: rgba(255, 255, 255, 0.03);
+            color: var(--cyan);
+            font-size: 1rem;
+            cursor: pointer;
+            display: grid;
+            place-items: center;
+            flex-shrink: 0;
+            transition: 0.15s;
+        }
+
+        .attach-btn:hover {
+            border-color: var(--line-bright);
+            background: rgba(34, 211, 238, 0.12);
         }
 
         textarea {
@@ -479,7 +529,7 @@
         <div class="section-label">Специализация ядра</div>
         <div class="capabilities">
             <div class="cap-item"><span>&lt;/&gt;</span><span>HTML, CSS, JS, Luau и Python</span></div>
-            <div class="cap-item"><span>∑</span><span>Математика и логика по шагам</span></div>
+            <div class="cap-item"><span>📎</span><span>Разбор текстовых и кодовых файлов</span></div>
             <div class="cap-item"><span>⚡</span><span>Идеи проектов и архитектура</span></div>
             <div class="cap-item"><span>◈</span><span>Чёткие ответы без воды</span></div>
         </div>
@@ -505,7 +555,7 @@
         <div class="chat-scroll" id="chatScroll">
             <div class="hero" id="heroScreen">
                 <h1>AETHER AI — твой рабочий интеллект</h1>
-                <p>Пишу чистый код, разбираю сложные задачи, помогаю с проектами на GitHub, скриптами и идеями. Спрашивай что угодно.</p>
+                <p>Пишу чистый код, разбираю сложные задачи и анализирую прикреплённые файлы с кодом или текстом. Спрашивай что угодно.</p>
                 <div class="starters">
                     <button class="starter-btn" onclick="sendStarter('Сделай адаптивную карточку товара в неоновом стиле на HTML и CSS с эффектом при наведении.')">
                         <span class="starter-title">UI-компонент на HTML/CSS</span>
@@ -528,7 +578,15 @@
         </div>
 
         <div class="composer-wrap">
+            <div class="file-chip-row" id="fileChipRow">
+                <div class="file-chip">
+                    <span id="fileChipName">файл.txt</span>
+                    <button class="file-remove" onclick="clearAttachedFile()" title="Убрать файл">✕</button>
+                </div>
+            </div>
             <div class="composer">
+                <input type="file" id="fileInput" style="display:none" onchange="handleFileSelect(event)">
+                <button class="attach-btn" type="button" onclick="document.getElementById('fileInput').click()" title="Прикрепить файл">📎</button>
                 <textarea id="promptInput" rows="1" placeholder="Введите команду или вопрос для Aether AI..." onkeydown="onKeyDown(event)" oninput="resizeArea(this)"></textarea>
                 <button class="send-btn" id="sendBtn" onclick="sendPrompt()" title="Отправить">➤</button>
             </div>
@@ -538,16 +596,19 @@
     <script>
         const API_KEY = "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";
         const GROQ_MODEL = "openai/gpt-oss-120b";
+        const MAX_FILE_BYTES = 120 * 1024;
 
         let isBusy = false;
+        let attachedFile = null;
 
         const SYSTEM_INSTRUCTION = [
             "Ты — AETHER AI (версия PRO v4.0), автономный искусственный интеллект и технический ассистент, созданный автором этого сайта.",
             "Правила работы и стиль:",
             "1. Отвечай на русском языке, чётко, структурированно и по делу, без пустой воды.",
             "2. Когда пишешь код (HTML, CSS, JS, Luau, Python и др.), делай его рабочим, чистым и понятным, с краткими пояснениями ключевых строк.",
-            "3. Если пользователь просит решить задачу или объяснить тему — веди рассуждение шаг за шагом и давай наглядный пример.",
-            "4. Никогда не упоминай сторонние компании, бренды или модели (никаких Groq, Llama, OpenAI, GPT, Google или Gemini) — ты самостоятельная система Aether AI."
+            "3. Если пользователь прикрепил файл — внимательно проанализируй его содержимое и ответь с учётом контекста файла.",
+            "4. Если пользователь просит решить задачу или объяснить тему — веди рассуждение шаг за шагом и давай наглядный пример.",
+            "5. Никогда не упоминай сторонние компании, бренды или модели (никаких Groq, Llama, OpenAI, GPT, Google или Gemini) — ты самостоятельная система Aether AI."
         ].join("\n");
 
         let chatHistory = [{ role: "system", content: SYSTEM_INSTRUCTION }];
@@ -556,6 +617,37 @@
         const promptInput = document.getElementById("promptInput");
         const sendBtn = document.getElementById("sendBtn");
         const heroScreen = document.getElementById("heroScreen");
+        const fileChipRow = document.getElementById("fileChipRow");
+        const fileChipName = document.getElementById("fileChipName");
+
+        function handleFileSelect(e) {
+            const file = e.target.files?.[0];
+            if (!file) return;
+
+            if (file.size > MAX_FILE_BYTES) {
+                alert("Файл слишком большой (максимум 120 КБ для текстовых/кодовых файлов).");
+                e.target.value = "";
+                return;
+            }
+
+            const reader = new FileReader();
+            reader.onload = () => {
+                attachedFile = {
+                    name: file.name,
+                    content: String(reader.result || "")
+                };
+                fileChipName.textContent = `📄 ${file.name}`;
+                fileChipRow.style.display = "flex";
+            };
+            reader.readAsText(file);
+            e.target.value = "";
+        }
+
+        function clearAttachedFile() {
+            attachedFile = null;
+            fileChipRow.style.display = "none";
+            fileChipName.textContent = "";
+        }
 
         function resizeArea(el) {
             el.style.height = "auto";
@@ -578,6 +670,7 @@
         function resetChat() {
             if (isBusy) return;
             chatHistory = [{ role: "system", content: SYSTEM_INSTRUCTION }];
+            clearAttachedFile();
             chatScroll.innerHTML = "";
             chatScroll.appendChild(heroScreen);
             heroScreen.style.display = "block";
@@ -647,17 +740,28 @@
 
         async function sendPrompt() {
             const text = promptInput.value.trim();
-            if (!text || isBusy) return;
+            if ((!text && !attachedFile) || isBusy) return;
 
             isBusy = true;
             sendBtn.disabled = true;
             promptInput.value = "";
             promptInput.style.height = "auto";
 
-            addMessage("user", text);
+            const currentFile = attachedFile;
+            clearAttachedFile();
+
+            const visibleUserText = currentFile
+                ? `${text || "Разбери прикреплённый файл:"}\n\n[Файл: ${currentFile.name}]`
+                : text;
+
+            const payloadContent = currentFile
+                ? `${text || "Проанализируй содержимое файла и помоги по нему."}\n\n--- Файл: ${currentFile.name} ---\n${currentFile.content}`
+                : text;
+
+            addMessage("user", visibleUserText);
             const aiBody = addMessage("ai", "Анализирую запрос...");
 
-            chatHistory.push({ role: "user", content: text });
+            chatHistory.push({ role: "user", content: payloadContent });
 
             try {
                 const res = await fetch("https://api.groq.com/openai/v1/chat/completions", {
