@@ -137,6 +137,20 @@
 
         .cap-item span:first-child { color: var(--cyan); }
 
+        .dev-card {
+            background: var(--bg-elevated);
+            border: 1px solid var(--line);
+            border-radius: 12px;
+            padding: 11px 13px;
+            font-size: 0.78rem;
+            color: var(--muted);
+            line-height: 1.45;
+        }
+
+        .dev-card strong {
+            color: var(--cyan);
+        }
+
         .core-status {
             margin-top: auto;
             background: var(--bg-elevated);
@@ -529,9 +543,14 @@
         <div class="section-label">Специализация ядра</div>
         <div class="capabilities">
             <div class="cap-item"><span>&lt;/&gt;</span><span>HTML, CSS, JS, Luau и Python</span></div>
-            <div class="cap-item"><span>📎</span><span>Разбор текстовых и кодовых файлов</span></div>
+            <div class="cap-item"><span>📎</span><span>Файлы до 1000 КБ</span></div>
             <div class="cap-item"><span>⚡</span><span>Идеи проектов и архитектура</span></div>
             <div class="cap-item"><span>◈</span><span>Чёткие ответы без воды</span></div>
+        </div>
+
+        <div class="dev-card">
+            Разработчик: <strong>Dazi</strong>.<br>
+            Нейросеть обучена Gemini.
         </div>
 
         <div class="core-status">
@@ -555,7 +574,7 @@
         <div class="chat-scroll" id="chatScroll">
             <div class="hero" id="heroScreen">
                 <h1>AETHER AI — твой рабочий интеллект</h1>
-                <p>Пишу чистый код, разбираю сложные задачи и анализирую прикреплённые файлы с кодом или текстом. Спрашивай что угодно.</p>
+                <p>Создано разработчиком <strong>Dazi</strong>. Нейросеть обучена Gemini. Пишу чистый код, разбираю сложные задачи и анализирую файлы до 1000 КБ.</p>
                 <div class="starters">
                     <button class="starter-btn" onclick="sendStarter('Сделай адаптивную карточку товара в неоновом стиле на HTML и CSS с эффектом при наведении.')">
                         <span class="starter-title">UI-компонент на HTML/CSS</span>
@@ -586,7 +605,7 @@
             </div>
             <div class="composer">
                 <input type="file" id="fileInput" style="display:none" onchange="handleFileSelect(event)">
-                <button class="attach-btn" type="button" onclick="document.getElementById('fileInput').click()" title="Прикрепить файл">📎</button>
+                <button class="attach-btn" type="button" onclick="document.getElementById('fileInput').click()" title="Прикрепить файл (до 1000 КБ)">📎</button>
                 <textarea id="promptInput" rows="1" placeholder="Введите команду или вопрос для Aether AI..." onkeydown="onKeyDown(event)" oninput="resizeArea(this)"></textarea>
                 <button class="send-btn" id="sendBtn" onclick="sendPrompt()" title="Отправить">➤</button>
             </div>
@@ -596,19 +615,19 @@
     <script>
         const API_KEY = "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";
         const GROQ_MODEL = "openai/gpt-oss-120b";
-        const MAX_FILE_BYTES = 120 * 1024;
+        const MAX_FILE_BYTES = 1000 * 1024;
 
         let isBusy = false;
         let attachedFile = null;
 
         const SYSTEM_INSTRUCTION = [
-            "Ты — AETHER AI (версия PRO v4.0), автономный искусственный интеллект и технический ассистент, созданный автором этого сайта.",
+            "Ты — AETHER AI (версия PRO v4.0), автономный искусственный интеллект и технический ассистент, созданный разработчиком Dazi.",
+            "Нейросеть обучена Gemini.",
             "Правила работы и стиль:",
             "1. Отвечай на русском языке, чётко, структурированно и по делу, без пустой воды.",
             "2. Когда пишешь код (HTML, CSS, JS, Luau, Python и др.), делай его рабочим, чистым и понятным, с краткими пояснениями ключевых строк.",
             "3. Если пользователь прикрепил файл — внимательно проанализируй его содержимое и ответь с учётом контекста файла.",
-            "4. Если пользователь просит решить задачу или объяснить тему — веди рассуждение шаг за шагом и давай наглядный пример.",
-            "5. Никогда не упоминай сторонние компании, бренды или модели (никаких Groq, Llama, OpenAI, GPT, Google или Gemini) — ты самостоятельная система Aether AI."
+            "4. Если пользователь просит решить задачу или объяснить тему — веди рассуждение шаг за шагом и давай наглядный пример."
         ].join("\n");
 
         let chatHistory = [{ role: "system", content: SYSTEM_INSTRUCTION }];
@@ -625,7 +644,7 @@
             if (!file) return;
 
             if (file.size > MAX_FILE_BYTES) {
-                alert("Файл слишком большой (максимум 120 КБ для текстовых/кодовых файлов).");
+                alert("Файл слишком большой (максимум 1000 КБ).");
                 e.target.value = "";
                 return;
             }
