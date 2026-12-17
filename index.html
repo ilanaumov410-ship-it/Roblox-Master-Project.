@@ -131,7 +131,7 @@
 
         .chats-list {
             flex: 1;
-            min-height: 90px;
+            min-height: 80px;
             overflow-y: auto;
             display: flex;
             flex-direction: column;
@@ -276,7 +276,7 @@
             display: flex;
             align-items: center;
             justify-content: space-between;
-            gap: 10px;
+            gap: 8px;
         }
 
         .topbar-left {
@@ -318,7 +318,7 @@
             color: var(--cyan);
             border: 1px solid rgba(34, 211, 238, 0.35);
             border-radius: 8px;
-            padding: 6px 11px;
+            padding: 6px 10px;
             font-size: 0.78rem;
             font-weight: 600;
             cursor: pointer;
@@ -624,6 +624,82 @@
             cursor: not-allowed;
         }
 
+        /* Модальное окно выбора языка */
+        .modal-bg {
+            position: fixed;
+            inset: 0;
+            background: rgba(3, 5, 10, 0.82);
+            backdrop-filter: blur(8px);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+            z-index: 60;
+        }
+
+        .modal-card {
+            width: 100%;
+            max-width: 380px;
+            background: #0f1524;
+            border: 1px solid var(--line-bright);
+            border-radius: 18px;
+            padding: 20px;
+            box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
+        }
+
+        .modal-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 14px;
+        }
+
+        .modal-head h2 {
+            font-size: 1.05rem;
+            color: var(--cyan);
+        }
+
+        .modal-close {
+            background: transparent;
+            border: none;
+            color: var(--muted);
+            font-size: 1.1rem;
+            cursor: pointer;
+        }
+
+        .lang-list {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .lang-option {
+            width: 100%;
+            padding: 10px 13px;
+            border-radius: 11px;
+            border: 1px solid var(--line);
+            background: var(--bg-input);
+            color: var(--text);
+            font-size: 0.9rem;
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            transition: 0.15s;
+        }
+
+        .lang-option:hover {
+            border-color: var(--line-bright);
+            background: rgba(34, 211, 238, 0.1);
+        }
+
+        .lang-option.active {
+            border-color: var(--cyan);
+            background: rgba(34, 211, 238, 0.16);
+            color: var(--cyan);
+        }
+
         @media (max-width: 820px) {
             .sidebar {
                 position: fixed;
@@ -661,22 +737,22 @@
             </div>
         </div>
 
-        <button class="new-btn" onclick="createNewChat()">
+        <button class="new-btn" id="sidebarNewBtn" onclick="createNewChat()">
             <span>✦</span> Новый чат
         </button>
 
-        <div class="section-label">Чаты в сессии</div>
+        <div class="section-label" id="chatsLabel">Чаты в сессии</div>
         <div class="chats-list" id="chatsList"></div>
 
-        <div class="section-label">Специализация ядра</div>
+        <div class="section-label" id="specsLabel">Специализация ядра</div>
         <div class="capabilities">
-            <div class="cap-item"><span>&lt;/&gt;</span><span>HTML, CSS, JS, Luau и Python</span></div>
-            <div class="cap-item"><span>👁️</span><span>Видит фото до 100 МБ и файлы до 1000 КБ</span></div>
-            <div class="cap-item"><span>⚡</span><span>Идеи проектов и архитектура</span></div>
-            <div class="cap-item"><span>◈</span><span>Чёткие ответы без воды</span></div>
+            <div class="cap-item"><span>&lt;/&gt;</span><span id="capCode">HTML, CSS, JS, Luau и Python</span></div>
+            <div class="cap-item"><span>📎</span><span id="capFiles">Файлы до 1000 КБ и фото до 100 МБ</span></div>
+            <div class="cap-item"><span>⚡</span><span id="capIdeas">Идеи проектов и архитектура</span></div>
+            <div class="cap-item"><span>◈</span><span id="capClarity">Чёткие ответы без воды</span></div>
         </div>
 
-        <div class="dev-card">
+        <div class="dev-card" id="devCard">
             Разработчик: <strong>Dazi</strong>.<br>
             Нейросеть обучена Gemini.
         </div>
@@ -684,23 +760,24 @@
         <div class="core-status">
             <div class="status-left">
                 <div class="pulse"></div>
-                <span>Ядро активно</span>
+                <span id="coreActiveLabel">Ядро активно</span>
             </div>
-            <span class="tag-online">VISION</span>
+            <span class="tag-online">ONLINE</span>
         </div>
     </aside>
 
     <main class="workspace">
         <header class="topbar">
             <div class="topbar-left">
-                <button class="top-btn drawer-toggle" onclick="toggleSidebar(true)">☰ Чаты</button>
+                <button class="top-btn drawer-toggle" id="drawerToggleBtn" onclick="toggleSidebar(true)">☰ Чаты</button>
                 <div class="topbar-title">
                     <span>AETHER AI</span>
                     <span class="model-pill">PRO v4.0</span>
                 </div>
             </div>
             <div class="topbar-actions">
-                <button class="top-btn" onclick="createNewChat()">+ Чат</button>
+                <button class="top-btn" id="langBtn" onclick="openLangModal()">🌐 Язык</button>
+                <button class="top-btn" id="topNewBtn" onclick="createNewChat()">+ Чат</button>
             </div>
         </header>
 
@@ -709,8 +786,8 @@
         <div class="composer-wrap">
             <div class="file-chip-row" id="fileChipRow">
                 <div class="file-chip">
-                    <span id="fileChipName">файл.txt</span>
-                    <button class="file-remove" onclick="clearAttachedFile()" title="Убрать вложение">✕</button>
+                    <span id="fileChipName">file.txt</span>
+                    <button class="file-remove" onclick="clearAttachedFile()" title="Remove">✕</button>
                 </div>
             </div>
             <div class="composer">
@@ -721,36 +798,297 @@
                     style="display:none"
                     onchange="handleFileSelect(event)"
                 >
-                <button class="attach-btn" type="button" onclick="document.getElementById('fileInput').click()" title="Прикрепить фото (до 100 МБ) или файл (до 1000 КБ)">📎</button>
+                <button class="attach-btn" id="attachBtn" type="button" onclick="document.getElementById('fileInput').click()">📎</button>
                 <textarea id="promptInput" rows="1" placeholder="Введите команду или вопрос для Aether AI..." onkeydown="onKeyDown(event)" oninput="resizeArea(this)"></textarea>
-                <button class="send-btn" id="sendBtn" onclick="sendPrompt()" title="Отправить">➤</button>
+                <button class="send-btn" id="sendBtn" onclick="sendPrompt()">➤</button>
             </div>
         </div>
     </main>
 
+    <!-- Модальное окно выбора языка -->
+    <div class="modal-bg" id="langModal" onclick="if(event.target===this)closeLangModal()">
+        <div class="modal-card">
+            <div class="modal-head">
+                <h2 id="langModalTitle">Выберите язык</h2>
+                <button class="modal-close" onclick="closeLangModal()">✕</button>
+            </div>
+            <div class="lang-list" id="langList"></div>
+        </div>
+    </div>
+
     <script>
         const API_KEY = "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";
-        // Мультимодальная модель Groq с поддержкой анализа изображений
-        const GROQ_MODEL = "meta-llama/llama-4-scout-17b-16e-instruct";
+        const GROQ_MODEL = "openai/gpt-oss-120b";
 
         const MAX_TEXT_FILE_BYTES = 1000 * 1024;      // 1000 КБ для текстовых/кодовых файлов
         const MAX_IMAGE_FILE_BYTES = 100 * 1024 * 1024; // 100 МБ для фото
 
-        const SYSTEM_INSTRUCTION = [
-            "Ты — AETHER AI (версия PRO v4.0), автономный искусственный интеллект и технический ассистент, созданный разработчиком Dazi.",
-            "Нейросеть обучена Gemini.",
-            "Правила работы и стиль:",
-            "1. Отвечай на русском языке, чётко, структурированно и по делу, без пустой воды.",
-            "2. Ты умеешь видеть и читать прикреплённые изображения — внимательно считывай текст, цифры, формулы, задачи и детали на фото и помогай по ним.",
-            "3. Если пользователь прикрепил текстовый или кодовый файл — внимательно проанализируй его содержимое и ответь по делу.",
-            "4. Когда пишешь код (HTML, CSS, JS, Luau, Python и др.), делай его рабочим, чистым и понятным, с краткими пояснениями ключевых строк.",
-            "5. Если пользователь просит решить задачу или объяснить тему — веди рассуждение шаг за шагом и давай наглядный пример."
-        ].join("\n");
+        const LANGUAGES = {
+            ru: {
+                code: "ru",
+                native: "Русский",
+                langBtn: "🌐 Язык",
+                langModalTitle: "Выберите язык",
+                drawerBtn: "☰ Чаты",
+                topNewBtn: "+ Чат",
+                sidebarNewBtn: "Новый чат",
+                defaultChatTitle: "Новый чат",
+                chatsLabel: "Чаты в сессии",
+                specsLabel: "Специализация ядра",
+                capCode: "HTML, CSS, JS, Luau и Python",
+                capFiles: "Файлы до 1000 КБ и фото до 100 МБ",
+                capIdeas: "Идеи проектов и архитектура",
+                capClarity: "Чёткие ответы без воды",
+                devCard: 'Разработчик: <strong>Dazi</strong>.<br>Нейросеть обучена Gemini.',
+                coreActiveLabel: "Ядро активно",
+                placeholder: "Введите команду или вопрос для Aether AI...",
+                thinking: "Анализирую запрос...",
+                copyBtn: "Копировать",
+                copiedBtn: "Скопировано",
+                deleteChatTitle: "Удалить чат",
+                heroTitle: "AETHER AI — твой рабочий интеллект",
+                heroDesc: 'Создано разработчиком <strong>Dazi</strong>. Нейросеть обучена Gemini. Пишу чистый код, разбираю файлы до 1000 КБ и принимаю фото до 100 МБ.',
+                starters: [
+                    {
+                        title: "UI-компонент на HTML/CSS",
+                        desc: "Карточка с неоновым свечением и ховером",
+                        prompt: "Сделай адаптивную карточку товара в неоновом стиле на HTML и CSS с эффектом при наведении."
+                    },
+                    {
+                        title: "Скрипт спринта на Luau",
+                        desc: "Стамина, плавность и пояснения кода",
+                        prompt: "Напиши аккуратный скрипт на Luau для Roblox Studio: система спринта с восстановлением стамины и комментариями."
+                    },
+                    {
+                        title: "Разбор JS и JSON",
+                        desc: "Понятно, на практике и без лишней теории",
+                        prompt: "Объясни, как устроен HTTP-запрос и JSON в JavaScript, на простом примере с комментариями."
+                    },
+                    {
+                        title: "Идеи для GitHub Pages",
+                        desc: "Проекты, которые реально собрать самому",
+                        prompt: "Предложи 4 практичные идеи для веб-приложения в одном HTML-файле, которое можно выложить на GitHub Pages."
+                    }
+                ],
+                replyLanguageRule: "Отвечай на русском языке."
+            },
+            en: {
+                code: "en",
+                native: "English",
+                langBtn: "🌐 Language",
+                langModalTitle: "Select language",
+                drawerBtn: "☰ Chats",
+                topNewBtn: "+ Chat",
+                sidebarNewBtn: "New chat",
+                defaultChatTitle: "New chat",
+                chatsLabel: "Session chats",
+                specsLabel: "Core capabilities",
+                capCode: "HTML, CSS, JS, Luau & Python",
+                capFiles: "Files up to 1000 KB & photos up to 100 MB",
+                capIdeas: "Project ideas & architecture",
+                capClarity: "Clear answers without fluff",
+                devCard: 'Developer: <strong>Dazi</strong>.<br>Neural network trained by Gemini.',
+                coreActiveLabel: "Core active",
+                placeholder: "Enter a command or question for Aether AI...",
+                thinking: "Analyzing request...",
+                copyBtn: "Copy",
+                copiedBtn: "Copied",
+                deleteChatTitle: "Delete chat",
+                heroTitle: "AETHER AI — your workspace intelligence",
+                heroDesc: 'Created by developer <strong>Dazi</strong>. Neural network trained by Gemini. Clean code, files up to 1000 KB, and photos up to 100 MB.',
+                starters: [
+                    {
+                        title: "HTML/CSS UI component",
+                        desc: "Neon card with glow and hover effect",
+                        prompt: "Create a responsive product card in a neon style using HTML and CSS with a hover effect."
+                    },
+                    {
+                        title: "Luau sprint script",
+                        desc: "Stamina, smooth speed, and comments",
+                        prompt: "Write a clean Luau script for Roblox Studio: a sprint system with stamina recovery and comments."
+                    },
+                    {
+                        title: "JS & JSON guide",
+                        desc: "Practical explanation with examples",
+                        prompt: "Explain how HTTP requests and JSON work in JavaScript using a simple commented example."
+                    },
+                    {
+                        title: "GitHub Pages ideas",
+                        desc: "Single-file web apps you can build",
+                        prompt: "Suggest 4 practical ideas for a single-file web app that can be hosted on GitHub Pages."
+                    }
+                ],
+                replyLanguageRule: "Reply in English."
+            },
+            pl: {
+                code: "pl",
+                native: "Polski",
+                langBtn: "🌐 Język",
+                langModalTitle: "Wybierz język",
+                drawerBtn: "☰ Czaty",
+                topNewBtn: "+ Czat",
+                sidebarNewBtn: "Nowy czat",
+                defaultChatTitle: "Nowy czat",
+                chatsLabel: "Czaty w sesji",
+                specsLabel: "Specjalizacja rdzenia",
+                capCode: "HTML, CSS, JS, Luau i Python",
+                capFiles: "Pliki do 1000 KB i zdjęcia do 100 MB",
+                capIdeas: "Pomysły na projekty i architektura",
+                capClarity: "Konkretne odpowiedzi bez lania wody",
+                devCard: 'Twórca: <strong>Dazi</strong>.<br>Sieć neuronowa trenowana przez Gemini.',
+                coreActiveLabel: "Rdzeń aktywny",
+                placeholder: "Wpisz polecenie lub pytanie dla Aether AI...",
+                thinking: "Analizuję zapytanie...",
+                copyBtn: "Kopiuj",
+                copiedBtn: "Skopiowano",
+                deleteChatTitle: "Usuń czat",
+                heroTitle: "AETHER AI — Twoja inteligencja robocza",
+                heroDesc: 'Stworzone przez developera <strong>Dazi</strong>. Sieć neuronowa trenowana przez Gemini. Czysty kod, pliki do 1000 KB i zdjęcia do 100 MB.',
+                starters: [
+                    {
+                        title: "Komponent UI w HTML/CSS",
+                        desc: "Karta w stylu neonowym z efektem hover",
+                        prompt: "Zrób responsywną kartę produktu w stylu neonowym w HTML i CSS z efektem najechania."
+                    },
+                    {
+                        title: "Skrypt sprintu w Luau",
+                        desc: "Wytrzymałość, płynność i komentarze",
+                        prompt: "Napisz czysty skrypt w Luau dla Roblox Studio: system sprintu z regeneracją wytrzymałości i komentarzami."
+                    },
+                    {
+                        title: "Wyjaśnienie JS i JSON",
+                        desc: "Praktyczny przykład z komentarzami",
+                        prompt: "Wyjaśnij, jak działa zapytanie HTTP i JSON w JavaScript na prostym przykładzie z komentarzami."
+                    },
+                    {
+                        title: "Pomysły na GitHub Pages",
+                        desc: "Aplikacje w jednym pliku HTML",
+                        prompt: "Zaproponuj 4 praktyczne pomysły na aplikację webową w jednym pliku HTML do wrzucenia na GitHub Pages."
+                    }
+                ],
+                replyLanguageRule: "Odpowiadaj w języku polskim."
+            },
+            de: {
+                code: "de",
+                native: "Deutsch",
+                langBtn: "🌐 Sprache",
+                langModalTitle: "Sprache wählen",
+                drawerBtn: "☰ Chats",
+                topNewBtn: "+ Chat",
+                sidebarNewBtn: "Neuer Chat",
+                defaultChatTitle: "Neuer Chat",
+                chatsLabel: "Sitzungs-Chats",
+                specsLabel: "Kernfunktionen",
+                capCode: "HTML, CSS, JS, Luau & Python",
+                capFiles: "Dateien bis 1000 KB & Fotos bis 100 MB",
+                capIdeas: "Projektideen & Architektur",
+                capClarity: "Klare Antworten ohne Fülltext",
+                devCard: 'Entwickler: <strong>Dazi</strong>.<br>Neuronales Netz trainiert durch Gemini.',
+                coreActiveLabel: "Kern aktiv",
+                placeholder: "Befehl oder Frage an Aether AI eingeben...",
+                thinking: "Anfrage wird analysiert...",
+                copyBtn: "Kopieren",
+                copiedBtn: "Kopiert",
+                deleteChatTitle: "Chat löschen",
+                heroTitle: "AETHER AI — deine Arbeits-Intelligenz",
+                heroDesc: 'Entwickelt von <strong>Dazi</strong>. Neuronales Netz trainiert durch Gemini. Sauberer Code, Dateien bis 1000 KB und Fotos bis 100 MB.',
+                starters: [
+                    {
+                        title: "HTML/CSS UI-Karte",
+                        desc: "Neon-Karte mit Leuchteffekt und Hover",
+                        prompt: "Erstelle eine responsive Produktkarte im Neon-Stil mit HTML und CSS inklusive Hover-Effekt."
+                    },
+                    {
+                        title: "Luau-Sprint-Skript",
+                        desc: "Ausdauer, flüssiges Tempo & Kommentare",
+                        prompt: "Schreibe ein sauberes Luau-Skript für Roblox Studio: Sprintsystem mit Ausdauerregeneration und Kommentaren."
+                    },
+                    {
+                        title: "JS & JSON erklärt",
+                        desc: "Praxisnah mit kommentiertem Beispiel",
+                        prompt: "Erkläre HTTP-Anfragen und JSON in JavaScript anhand eines einfachen Beispiels mit Kommentaren."
+                    },
+                    {
+                        title: "GitHub-Pages-Ideen",
+                        desc: "Projekte in einer einzigen HTML-Datei",
+                        prompt: "Schlage 4 praktische Ideen für eine Web-App in einer HTML-Datei für GitHub Pages vor."
+                    }
+                ],
+                replyLanguageRule: "Antworte auf Deutsch."
+            },
+            es: {
+                code: "es",
+                native: "Español",
+                langBtn: "🌐 Idioma",
+                langModalTitle: "Elige un idioma",
+                drawerBtn: "☰ Chats",
+                topNewBtn: "+ Chat",
+                sidebarNewBtn: "Nuevo chat",
+                defaultChatTitle: "Nuevo chat",
+                chatsLabel: "Chats de la sesión",
+                specsLabel: "Especialización del núcleo",
+                capCode: "HTML, CSS, JS, Luau y Python",
+                capFiles: "Archivos hasta 1000 KB y fotos hasta 100 MB",
+                capIdeas: "Ideas de proyectos y arquitectura",
+                capClarity: "Respuestas claras sin relleno",
+                devCard: 'Desarrollador: <strong>Dazi</strong>.<br>Red neuronal entrenada por Gemini.',
+                coreActiveLabel: "Núcleo activo",
+                placeholder: "Escribe un comando o pregunta para Aether AI...",
+                thinking: "Analizando solicitud...",
+                copyBtn: "Copiar",
+                copiedBtn: "Copiado",
+                deleteChatTitle: "Eliminar chat",
+                heroTitle: "AETHER AI — tu inteligencia de trabajo",
+                heroDesc: 'Creado por el desarrollador <strong>Dazi</strong>. Red neuronal entrenada por Gemini. Código limpio, archivos hasta 1000 KB y fotos hasta 100 MB.',
+                starters: [
+                    {
+                        title: "Componente UI en HTML/CSS",
+                        desc: "Tarjeta neón con brillo y efecto hover",
+                        prompt: "Crea una tarjeta de producto adaptable en estilo neón con HTML y CSS y efecto al pasar el cursor."
+                    },
+                    {
+                        title: "Script de sprint en Luau",
+                        desc: "Energía, fluidez y comentarios",
+                        prompt: "Escribe un script limpio en Luau para Roblox Studio: sistema de sprint con recuperación de energía y comentarios."
+                    },
+                    {
+                        title: "Guía de JS y JSON",
+                        desc: "Ejemplo sencillo con comentarios",
+                        prompt: "Explica cómo funcionan las peticiones HTTP y JSON en JavaScript con un ejemplo sencillo y comentado."
+                    },
+                    {
+                        title: "Ideas para GitHub Pages",
+                        desc: "Apps web en un solo archivo HTML",
+                        prompt: "Propón 4 ideas prácticas para una app web en un solo archivo HTML que se pueda publicar en GitHub Pages."
+                    }
+                ],
+                replyLanguageRule: "Responde en español."
+            }
+        };
 
+        let currentLang = "ru";
         let isBusy = false;
         let attachedItem = null;
 
-        function makeNewChatObject(title = "Новый чат") {
+        function t() {
+            return LANGUAGES[currentLang] || LANGUAGES.ru;
+        }
+
+        function getSystemInstruction() {
+            return [
+                "Ты — AETHER AI (версия PRO v4.0), автономный искусственный интеллект и технический ассистент, созданный разработчиком Dazi.",
+                "Нейросеть обучена Gemini.",
+                "Правила работы и стиль:",
+                "1. " + t().replyLanguageRule,
+                "2. Отвечай чётко, структурированно и по делу, без пустой воды.",
+                "3. Когда пишешь код (HTML, CSS, JS, Luau, Python и др.), делай его рабочим, чистым и понятным, с краткими пояснениями ключевых строк.",
+                "4. Если пользователь прикрепил текстовый или кодовый файл — внимательно проанализируй его содержимое и ответь по делу.",
+                "5. Если пользователь прикрепил фото, честно сообщи, что текущее текстовое ядро не анализирует пиксели изображения напрямую, и попроси написать или вставить текст/условие с фото.",
+                "6. Если пользователь просит решить задачу или объяснить тему — веди рассуждение шаг за шагом и давай наглядный пример."
+            ].join("\n");
+        }
+
+        function makeNewChatObject(title = t().defaultChatTitle) {
             return {
                 id: "chat_" + Date.now() + "_" + Math.random().toString(36).slice(2, 7),
                 title,
@@ -758,7 +1096,7 @@
             };
         }
 
-        const initialChat = makeNewChatObject("Новый чат");
+        const initialChat = makeNewChatObject(t().defaultChatTitle);
         let chatsState = {
             chats: [initialChat],
             activeChatId: initialChat.id
@@ -771,6 +1109,52 @@
         const fileChipName = document.getElementById("fileChipName");
         const chatsListEl = document.getElementById("chatsList");
 
+        function applyLanguageUI() {
+            const pack = t();
+            document.documentElement.lang = pack.code;
+            document.getElementById("langBtn").textContent = pack.langBtn;
+            document.getElementById("langModalTitle").textContent = pack.langModalTitle;
+            document.getElementById("drawerToggleBtn").textContent = pack.drawerBtn;
+            document.getElementById("topNewBtn").textContent = pack.topNewBtn;
+            document.getElementById("sidebarNewBtn").innerHTML = `<span>✦</span> ${escapeHtml(pack.sidebarNewBtn)}`;
+            document.getElementById("chatsLabel").textContent = pack.chatsLabel;
+            document.getElementById("specsLabel").textContent = pack.specsLabel;
+            document.getElementById("capCode").textContent = pack.capCode;
+            document.getElementById("capFiles").textContent = pack.capFiles;
+            document.getElementById("capIdeas").textContent = pack.capIdeas;
+            document.getElementById("capClarity").textContent = pack.capClarity;
+            document.getElementById("devCard").innerHTML = pack.devCard;
+            document.getElementById("coreActiveLabel").textContent = pack.coreActiveLabel;
+            promptInput.placeholder = pack.placeholder;
+        }
+
+        function openLangModal() {
+            const langList = document.getElementById("langList");
+            langList.innerHTML = "";
+
+            Object.values(LANGUAGES).forEach(item => {
+                const btn = document.createElement("button");
+                btn.className = `lang-option ${item.code === currentLang ? "active" : ""}`;
+                btn.innerHTML = `<span>${escapeHtml(item.native)}</span><span>${item.code === currentLang ? "✓" : item.code.toUpperCase()}</span>`;
+                btn.onclick = () => selectLanguage(item.code);
+                langList.appendChild(btn);
+            });
+
+            document.getElementById("langModal").style.display = "flex";
+        }
+
+        function closeLangModal() {
+            document.getElementById("langModal").style.display = "none";
+        }
+
+        function selectLanguage(code) {
+            if (!LANGUAGES[code]) return;
+            currentLang = code;
+            applyLanguageUI();
+            renderAll();
+            closeLangModal();
+        }
+
         function toggleSidebar(forceOpen) {
             const sidebar = document.getElementById("sidebar");
             const backdrop = document.getElementById("sidebarBackdrop");
@@ -782,7 +1166,7 @@
         function getActiveChat() {
             let chat = chatsState.chats.find(c => c.id === chatsState.activeChatId);
             if (!chat) {
-                chat = makeNewChatObject("Новый чат");
+                chat = makeNewChatObject(t().defaultChatTitle);
                 chatsState.chats.unshift(chat);
                 chatsState.activeChatId = chat.id;
             }
@@ -792,7 +1176,7 @@
         function createNewChat() {
             if (isBusy) return;
             clearAttachedFile();
-            const chat = makeNewChatObject("Новый чат");
+            const chat = makeNewChatObject(t().defaultChatTitle);
             chatsState.chats.unshift(chat);
             chatsState.activeChatId = chat.id;
             renderAll();
@@ -813,7 +1197,7 @@
 
             chatsState.chats = chatsState.chats.filter(c => c.id !== chatId);
             if (chatsState.chats.length === 0) {
-                const fallback = makeNewChatObject("Новый чат");
+                const fallback = makeNewChatObject(t().defaultChatTitle);
                 chatsState.chats.push(fallback);
                 chatsState.activeChatId = fallback.id;
             } else if (chatsState.activeChatId === chatId) {
@@ -831,11 +1215,11 @@
 
                 const titleSpan = document.createElement("span");
                 titleSpan.className = "chat-item-title";
-                titleSpan.textContent = chat.title || `Чат ${index + 1}`;
+                titleSpan.textContent = chat.title || `${t().defaultChatTitle} ${index + 1}`;
 
                 const delBtn = document.createElement("button");
                 delBtn.className = "chat-del-btn";
-                delBtn.title = "Удалить чат";
+                delBtn.title = t().deleteChatTitle;
                 delBtn.textContent = "✕";
                 delBtn.onclick = (e) => deleteChat(e, chat.id);
 
@@ -847,18 +1231,17 @@
 
         function formatSizeLabel(bytes) {
             if (bytes >= 1024 * 1024) {
-                return (bytes / (1024 * 1024)).toFixed(1) + " МБ";
+                return (bytes / (1024 * 1024)).toFixed(1) + " MB";
             }
-            return Math.max(1, Math.round(bytes / 1024)) + " КБ";
+            return Math.max(1, Math.round(bytes / 1024)) + " KB";
         }
 
-        function prepareImageForVision(file) {
+        function buildImagePreview(file) {
             return new Promise((resolve) => {
                 const objectUrl = URL.createObjectURL(file);
                 const img = new Image();
                 img.onload = () => {
-                    // Ограничиваем сторону до 1280px, чтобы текст и мелкие детали читались чётко, а запрос не превышал лимит API
-                    const maxSide = 1280;
+                    const maxSide = 640;
                     let { width, height } = img;
                     if (width > maxSide || height > maxSide) {
                         if (width > height) {
@@ -874,23 +1257,13 @@
                     canvas.height = height;
                     const ctx = canvas.getContext("2d");
                     ctx.drawImage(img, 0, 0, width, height);
-                    const visionDataUrl = canvas.toDataURL("image/jpeg", 0.82);
+                    const dataUrl = canvas.toDataURL("image/jpeg", 0.72);
                     URL.revokeObjectURL(objectUrl);
-                    resolve({
-                        visionDataUrl,
-                        previewUrl: objectUrl,
-                        origWidth: img.width,
-                        origHeight: img.height
-                    });
+                    resolve({ dataUrl, origWidth: img.width, origHeight: img.height });
                 };
                 img.onerror = () => {
                     URL.revokeObjectURL(objectUrl);
-                    resolve({
-                        visionDataUrl: "",
-                        previewUrl: "",
-                        origWidth: 0,
-                        origHeight: 0
-                    });
+                    resolve({ dataUrl: "", origWidth: 0, origHeight: 0 });
                 };
                 img.src = objectUrl;
             });
@@ -905,17 +1278,16 @@
 
             if (isImage) {
                 if (file.size > MAX_IMAGE_FILE_BYTES) {
-                    alert("Фото слишком большое. Максимум — 100 МБ.");
+                    alert("Max image size: 100 MB.");
                     return;
                 }
-                const prepared = await prepareImageForVision(file);
+                const preview = await buildImagePreview(file);
                 attachedItem = {
                     type: "image",
                     name: file.name,
                     sizeLabel: formatSizeLabel(file.size),
-                    previewUrl: prepared.previewUrl,
-                    visionDataUrl: prepared.visionDataUrl,
-                    dimensions: prepared.origWidth && prepared.origHeight ? `${prepared.origWidth}x${prepared.origHeight}` : "неизвестно"
+                    previewUrl: preview.dataUrl,
+                    dimensions: preview.origWidth && preview.origHeight ? `${preview.origWidth}x${preview.origHeight}` : "unknown"
                 };
                 fileChipName.textContent = `🖼️ ${file.name} (${attachedItem.sizeLabel})`;
                 fileChipRow.style.display = "flex";
@@ -923,7 +1295,7 @@
             }
 
             if (file.size > MAX_TEXT_FILE_BYTES) {
-                alert("Файл слишком большой. Максимум для текстовых/кодовых файлов — 1000 КБ.");
+                alert("Max file size: 1000 KB.");
                 return;
             }
 
@@ -962,7 +1334,7 @@
                 const safeCode = escapeHtml(code.replace(/^\n+|\n+$/g, ""));
                 codeBlocks.push(
                     `<div class="code-block">` +
-                        `<div class="code-head"><span>${escapeHtml(cleanLang)}</span><button class="copy-btn" onclick="copyCode(this)">Копировать</button></div>` +
+                        `<div class="code-head"><span>${escapeHtml(cleanLang)}</span><button class="copy-btn" onclick="copyCode(this)">${escapeHtml(t().copyBtn)}</button></div>` +
                         `<pre><code>${safeCode}</code></pre>` +
                     `</div>`
                 );
@@ -981,35 +1353,25 @@
             const codeEl = btn.closest(".code-block")?.querySelector("code");
             if (!codeEl) return;
             navigator.clipboard.writeText(codeEl.innerText).then(() => {
-                const prev = btn.textContent;
-                btn.textContent = "Скопировано";
-                setTimeout(() => { btn.textContent = prev; }, 1400);
+                btn.textContent = t().copiedBtn;
+                setTimeout(() => { btn.textContent = t().copyBtn; }, 1400);
             });
         }
 
         function renderHeroScreen() {
+            const pack = t();
+            const cardsHtml = pack.starters.map(s => `
+                <button class="starter-btn" onclick="sendStarter(${JSON.stringify(s.prompt)})">
+                    <span class="starter-title">${escapeHtml(s.title)}</span>
+                    <span class="starter-desc">${escapeHtml(s.desc)}</span>
+                </button>
+            `).join("");
+
             chatScroll.innerHTML = `
                 <div class="hero" id="heroScreen">
-                    <h1>AETHER AI — твой рабочий интеллект</h1>
-                    <p>Создано разработчиком <strong>Dazi</strong>. Нейросеть обучена Gemini. Вижу фото до 100 МБ, читаю файлы до 1000 КБ и пишу чистый код.</p>
-                    <div class="starters">
-                        <button class="starter-btn" onclick="sendStarter('Сделай адаптивную карточку товара в неоновом стиле на HTML и CSS с эффектом при наведении.')">
-                            <span class="starter-title">UI-компонент на HTML/CSS</span>
-                            <span class="starter-desc">Карточка с неоновым свечением и ховером</span>
-                        </button>
-                        <button class="starter-btn" onclick="sendStarter('Напиши аккуратный скрипт на Luau для Roblox Studio: система спринта с восстановлением стамины и комментариями.')">
-                            <span class="starter-title">Скрипт спринта на Luau</span>
-                            <span class="starter-desc">Стамина, плавность и пояснения кода</span>
-                        </button>
-                        <button class="starter-btn" onclick="sendStarter('Объясни, как устроен HTTP-запрос и JSON в JavaScript, на простом примере с комментариями.')">
-                            <span class="starter-title">Разбор JS и JSON</span>
-                            <span class="starter-desc">Понятно, на практике и без лишней теории</span>
-                        </button>
-                        <button class="starter-btn" onclick="sendStarter('Предложи 4 практичные идеи для веб-приложения в одном HTML-файле, которое можно выложить на GitHub Pages.')">
-                            <span class="starter-title">Идеи для GitHub Pages</span>
-                            <span class="starter-desc">Проекты, которые реально собрать самому</span>
-                        </button>
-                    </div>
+                    <h1>${escapeHtml(pack.heroTitle)}</h1>
+                    <p>${pack.heroDesc}</p>
+                    <div class="starters">${cardsHtml}</div>
                 </div>
             `;
         }
@@ -1020,7 +1382,7 @@
 
             const avatar = document.createElement("div");
             avatar.className = "msg-avatar";
-            avatar.textContent = role === "assistant" ? "AI" : "ТЫ";
+            avatar.textContent = role === "assistant" ? "AI" : "YOU";
 
             const body = document.createElement("div");
             body.className = "msg-body";
@@ -1030,7 +1392,7 @@
                 const img = document.createElement("img");
                 img.className = "msg-photo";
                 img.src = imagePreview;
-                img.alt = "Прикреплённое фото";
+                img.alt = "Attached image";
                 body.appendChild(img);
             }
 
@@ -1079,36 +1441,14 @@
         }
 
         function buildApiMessages(activeChat) {
-            const list = [{ role: "system", content: SYSTEM_INSTRUCTION }];
-            // Берём последние сообщения, чтобы не раздувать запрос и снизить риск обрыва сети на мобильных
-            const recent = activeChat.messages.slice(-12);
+            const list = [{ role: "system", content: getSystemInstruction() }];
+            const recent = activeChat.messages.slice(-10);
 
             recent.forEach(m => {
-                if (m.role === "assistant") {
-                    list.push({
-                        role: "assistant",
-                        content: String(m.payloadText || m.displayText || "").slice(0, 6000)
-                    });
-                } else if (m.visionDataUrl) {
-                    list.push({
-                        role: "user",
-                        content: [
-                            {
-                                type: "text",
-                                text: String(m.payloadText || m.displayText || "Прочитай и разбери изображение.")
-                            },
-                            {
-                                type: "image_url",
-                                image_url: { url: m.visionDataUrl }
-                            }
-                        ]
-                    });
-                } else {
-                    list.push({
-                        role: "user",
-                        content: String(m.payloadText || m.displayText || "").slice(0, 24000)
-                    });
-                }
+                list.push({
+                    role: m.role === "assistant" ? "assistant" : "user",
+                    content: String(m.payloadText || m.displayText || "").slice(0, 20000)
+                });
             });
 
             return list;
@@ -1131,22 +1471,20 @@
             let displayText = text;
             let payloadText = text;
             let imagePreview = "";
-            let visionDataUrl = "";
 
             if (currentItem) {
                 if (currentItem.type === "image") {
                     imagePreview = currentItem.previewUrl || "";
-                    visionDataUrl = currentItem.visionDataUrl || "";
-                    displayText = `${text || "Отправил фото:"}\n\n[Фото: ${currentItem.name}, ${currentItem.sizeLabel}]`;
-                    payloadText = text || "Прочитай всё, что изображено на фото, и помоги по задаче.";
+                    displayText = `${text || ""}\n\n[${currentItem.name}, ${currentItem.sizeLabel}]`.trim();
+                    payloadText = `${text || ""}\n\n[Attached image: ${currentItem.name}, ${currentItem.sizeLabel}, ${currentItem.dimensions}]`.trim();
                 } else {
-                    displayText = `${text || "Разбери прикреплённый файл:"}\n\n[Файл: ${currentItem.name}, ${currentItem.sizeLabel}]`;
-                    payloadText = `${text || "Проанализируй содержимое файла и помоги по нему."}\n\n--- Файл: ${currentItem.name} (${currentItem.sizeLabel}) ---\n${currentItem.content}`;
+                    displayText = `${text || ""}\n\n[${currentItem.name}, ${currentItem.sizeLabel}]`.trim();
+                    payloadText = `${text || ""}\n\n--- ${currentItem.name} (${currentItem.sizeLabel}) ---\n${currentItem.content}`.trim();
                 }
             }
 
             if (activeChat.messages.length === 0) {
-                const rawTitle = text || (currentItem ? currentItem.name : "Новый чат");
+                const rawTitle = text || (currentItem ? currentItem.name : t().defaultChatTitle);
                 activeChat.title = rawTitle.slice(0, 32);
             }
 
@@ -1154,12 +1492,11 @@
                 role: "user",
                 displayText,
                 payloadText,
-                imagePreview,
-                visionDataUrl
+                imagePreview
             });
             renderAll();
 
-            const tempAi = createMessageElement("assistant", "Анализирую запрос...");
+            const tempAi = createMessageElement("assistant", t().thinking);
             chatScroll.appendChild(tempAi.row);
             chatScroll.scrollTop = chatScroll.scrollHeight;
 
@@ -1173,7 +1510,7 @@
                     body: JSON.stringify({
                         model: GROQ_MODEL,
                         messages: buildApiMessages(activeChat),
-                        temperature: 0.6
+                        temperature: 0.7
                     })
                 });
 
@@ -1185,7 +1522,7 @@
 
                 const reply = data.choices?.[0]?.message?.content?.trim();
                 if (!reply) {
-                    throw new Error("Пустой ответ от ядра");
+                    throw new Error("Empty response");
                 }
 
                 activeChat.messages.push({
@@ -1196,7 +1533,7 @@
                 tempAi.body.innerHTML = renderMarkdown(reply);
             } catch (err) {
                 activeChat.messages.pop();
-                tempAi.body.innerHTML = `<span style="color: #f87171;">Ошибка ядра: ${escapeHtml(err.message)}</span>`;
+                tempAi.body.innerHTML = `<span style="color: #f87171;">${escapeHtml(err.message)}</span>`;
             } finally {
                 isBusy = false;
                 sendBtn.disabled = false;
@@ -1205,6 +1542,7 @@
             }
         }
 
+        applyLanguageUI();
         renderAll();
     </script>
 </body>
