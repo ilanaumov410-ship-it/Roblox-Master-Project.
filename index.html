@@ -665,13 +665,13 @@
             <span>✦</span> Новый чат
         </button>
 
-        <div class="section-label">Все чаты</div>
+        <div class="section-label">Чаты в сессии</div>
         <div class="chats-list" id="chatsList"></div>
 
         <div class="section-label">Специализация ядра</div>
         <div class="capabilities">
             <div class="cap-item"><span>&lt;/&gt;</span><span>HTML, CSS, JS, Luau и Python</span></div>
-            <div class="cap-item"><span>📎</span><span>Файлы до 1000 КБ и фото до 100 МБ</span></div>
+            <div class="cap-item"><span>👁️</span><span>Видит фото до 100 МБ и файлы до 1000 КБ</span></div>
             <div class="cap-item"><span>⚡</span><span>Идеи проектов и архитектура</span></div>
             <div class="cap-item"><span>◈</span><span>Чёткие ответы без воды</span></div>
         </div>
@@ -686,7 +686,7 @@
                 <div class="pulse"></div>
                 <span>Ядро активно</span>
             </div>
-            <span class="tag-online">ONLINE</span>
+            <span class="tag-online">VISION</span>
         </div>
     </aside>
 
@@ -730,26 +730,39 @@
 
     <script>
         const API_KEY = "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";
-        const GROQ_MODEL = "openai/gpt-oss-120b";
+        // Мультимодальная модель Groq с поддержкой анализа изображений
+        const GROQ_MODEL = "meta-llama/llama-4-scout-17b-16e-instruct";
+
         const MAX_TEXT_FILE_BYTES = 1000 * 1024;      // 1000 КБ для текстовых/кодовых файлов
         const MAX_IMAGE_FILE_BYTES = 100 * 1024 * 1024; // 100 МБ для фото
-
-        const CHATS_STORAGE_KEY = "aether_chats_simple_v1";
 
         const SYSTEM_INSTRUCTION = [
             "Ты — AETHER AI (версия PRO v4.0), автономный искусственный интеллект и технический ассистент, созданный разработчиком Dazi.",
             "Нейросеть обучена Gemini.",
             "Правила работы и стиль:",
             "1. Отвечай на русском языке, чётко, структурированно и по делу, без пустой воды.",
-            "2. Когда пишешь код (HTML, CSS, JS, Luau, Python и др.), делай его рабочим, чистым и понятным, с краткими пояснениями ключевых строк.",
+            "2. Ты умеешь видеть и читать прикреплённые изображения — внимательно считывай текст, цифры, формулы, задачи и детали на фото и помогай по ним.",
             "3. Если пользователь прикрепил текстовый или кодовый файл — внимательно проанализируй его содержимое и ответь по делу.",
-            "4. Если пользователь прикрепил фото, прямо скажи, что текущее ядро работает только с текстом и не видит пиксели напрямую, поэтому предложи переписать или вставить текст/условие с фото текстом — не выдумывай содержимое картинки.",
+            "4. Когда пишешь код (HTML, CSS, JS, Luau, Python и др.), делай его рабочим, чистым и понятным, с краткими пояснениями ключевых строк.",
             "5. Если пользователь просит решить задачу или объяснить тему — веди рассуждение шаг за шагом и давай наглядный пример."
         ].join("\n");
 
         let isBusy = false;
         let attachedItem = null;
-        let chatsState = { chats: [], activeChatId: null };
+
+        function makeNewChatObject(title = "Новый чат") {
+            return {
+                id: "chat_" + Date.now() + "_" + Math.random().toString(36).slice(2, 7),
+                title,
+                messages: []
+            };
+        }
+
+        const initialChat = makeNewChatObject("Новый чат");
+        let chatsState = {
+            chats: [initialChat],
+            activeChatId: initialChat.id
+        };
 
         const chatScroll = document.getElementById("chatScroll");
         const promptInput = document.getElementById("promptInput");
@@ -764,47 +777,6 @@
             const shouldOpen = typeof forceOpen === "boolean" ? forceOpen : !sidebar.classList.contains("open");
             sidebar.classList.toggle("open", shouldOpen);
             backdrop.classList.toggle("open", shouldOpen);
-        }
-
-        function makeNewChatObject(title = "Новый чат") {
-            return {
-                id: "chat_" + Date.now() + "_" + Math.random().toString(36).slice(2, 7),
-                title,
-                messages: []
-            };
-        }
-
-        function saveChatsState() {
-            try {
-                localStorage.setItem(CHATS_STORAGE_KEY, JSON.stringify(chatsState));
-            } catch {
-                // Игнорируем ошибку квоты хранилища
-            }
-        }
-
-        function loadChatsState() {
-            try {
-                const raw = localStorage.getItem(CHATS_STORAGE_KEY);
-                if (raw) {
-                    const parsed = JSON.parse(raw);
-                    if (Array.isArray(parsed.chats) && parsed.chats.length > 0) {
-                        chatsState = parsed;
-                        if (!chatsState.chats.some(c => c.id === chatsState.activeChatId)) {
-                            chatsState.activeChatId = chatsState.chats[0].id;
-                        }
-                        return;
-                    }
-                }
-            } catch {
-                // Создаём новый чат
-            }
-
-            const firstChat = makeNewChatObject("Новый чат");
-            chatsState = {
-                chats: [firstChat],
-                activeChatId: firstChat.id
-            };
-            saveChatsState();
         }
 
         function getActiveChat() {
@@ -823,7 +795,6 @@
             const chat = makeNewChatObject("Новый чат");
             chatsState.chats.unshift(chat);
             chatsState.activeChatId = chat.id;
-            saveChatsState();
             renderAll();
             toggleSidebar(false);
         }
@@ -832,7 +803,6 @@
             if (isBusy) return;
             clearAttachedFile();
             chatsState.activeChatId = chatId;
-            saveChatsState();
             renderAll();
             toggleSidebar(false);
         }
@@ -849,7 +819,6 @@
             } else if (chatsState.activeChatId === chatId) {
                 chatsState.activeChatId = chatsState.chats[0].id;
             }
-            saveChatsState();
             renderAll();
         }
 
@@ -883,12 +852,13 @@
             return Math.max(1, Math.round(bytes / 1024)) + " КБ";
         }
 
-        function buildCompactImagePreview(file) {
+        function prepareImageForVision(file) {
             return new Promise((resolve) => {
                 const objectUrl = URL.createObjectURL(file);
                 const img = new Image();
                 img.onload = () => {
-                    const maxSide = 640;
+                    // Ограничиваем сторону до 1280px, чтобы текст и мелкие детали читались чётко, а запрос не превышал лимит API
+                    const maxSide = 1280;
                     let { width, height } = img;
                     if (width > maxSide || height > maxSide) {
                         if (width > height) {
@@ -904,13 +874,23 @@
                     canvas.height = height;
                     const ctx = canvas.getContext("2d");
                     ctx.drawImage(img, 0, 0, width, height);
-                    const dataUrl = canvas.toDataURL("image/jpeg", 0.72);
+                    const visionDataUrl = canvas.toDataURL("image/jpeg", 0.82);
                     URL.revokeObjectURL(objectUrl);
-                    resolve({ dataUrl, origWidth: img.width, origHeight: img.height });
+                    resolve({
+                        visionDataUrl,
+                        previewUrl: objectUrl,
+                        origWidth: img.width,
+                        origHeight: img.height
+                    });
                 };
                 img.onerror = () => {
                     URL.revokeObjectURL(objectUrl);
-                    resolve({ dataUrl: "", origWidth: 0, origHeight: 0 });
+                    resolve({
+                        visionDataUrl: "",
+                        previewUrl: "",
+                        origWidth: 0,
+                        origHeight: 0
+                    });
                 };
                 img.src = objectUrl;
             });
@@ -928,13 +908,14 @@
                     alert("Фото слишком большое. Максимум — 100 МБ.");
                     return;
                 }
-                const preview = await buildCompactImagePreview(file);
+                const prepared = await prepareImageForVision(file);
                 attachedItem = {
                     type: "image",
                     name: file.name,
                     sizeLabel: formatSizeLabel(file.size),
-                    previewUrl: preview.dataUrl,
-                    dimensions: preview.origWidth && preview.origHeight ? `${preview.origWidth}x${preview.origHeight}` : "неизвестно"
+                    previewUrl: prepared.previewUrl,
+                    visionDataUrl: prepared.visionDataUrl,
+                    dimensions: prepared.origWidth && prepared.origHeight ? `${prepared.origWidth}x${prepared.origHeight}` : "неизвестно"
                 };
                 fileChipName.textContent = `🖼️ ${file.name} (${attachedItem.sizeLabel})`;
                 fileChipRow.style.display = "flex";
@@ -1010,7 +991,7 @@
             chatScroll.innerHTML = `
                 <div class="hero" id="heroScreen">
                     <h1>AETHER AI — твой рабочий интеллект</h1>
-                    <p>Создано разработчиком <strong>Dazi</strong>. Нейросеть обучена Gemini. Пишу чистый код, разбираю файлы до 1000 КБ и принимаю фото до 100 МБ.</p>
+                    <p>Создано разработчиком <strong>Dazi</strong>. Нейросеть обучена Gemini. Вижу фото до 100 МБ, читаю файлы до 1000 КБ и пишу чистый код.</p>
                     <div class="starters">
                         <button class="starter-btn" onclick="sendStarter('Сделай адаптивную карточку товара в неоновом стиле на HTML и CSS с эффектом при наведении.')">
                             <span class="starter-title">UI-компонент на HTML/CSS</span>
@@ -1099,12 +1080,37 @@
 
         function buildApiMessages(activeChat) {
             const list = [{ role: "system", content: SYSTEM_INSTRUCTION }];
-            activeChat.messages.forEach(m => {
-                list.push({
-                    role: m.role === "assistant" ? "assistant" : "user",
-                    content: m.payloadText || m.displayText
-                });
+            // Берём последние сообщения, чтобы не раздувать запрос и снизить риск обрыва сети на мобильных
+            const recent = activeChat.messages.slice(-12);
+
+            recent.forEach(m => {
+                if (m.role === "assistant") {
+                    list.push({
+                        role: "assistant",
+                        content: String(m.payloadText || m.displayText || "").slice(0, 6000)
+                    });
+                } else if (m.visionDataUrl) {
+                    list.push({
+                        role: "user",
+                        content: [
+                            {
+                                type: "text",
+                                text: String(m.payloadText || m.displayText || "Прочитай и разбери изображение.")
+                            },
+                            {
+                                type: "image_url",
+                                image_url: { url: m.visionDataUrl }
+                            }
+                        ]
+                    });
+                } else {
+                    list.push({
+                        role: "user",
+                        content: String(m.payloadText || m.displayText || "").slice(0, 24000)
+                    });
+                }
             });
+
             return list;
         }
 
@@ -1125,12 +1131,14 @@
             let displayText = text;
             let payloadText = text;
             let imagePreview = "";
+            let visionDataUrl = "";
 
             if (currentItem) {
                 if (currentItem.type === "image") {
                     imagePreview = currentItem.previewUrl || "";
+                    visionDataUrl = currentItem.visionDataUrl || "";
                     displayText = `${text || "Отправил фото:"}\n\n[Фото: ${currentItem.name}, ${currentItem.sizeLabel}]`;
-                    payloadText = `${text || "Пользователь прикрепил фото."}\n\n[Внимание: пользователь прикрепил фото ${currentItem.name} (${currentItem.sizeLabel}, ${currentItem.dimensions}), но текущая модель не получает изображение напрямую. Честно скажи, что не видишь картинку, и попроси скинуть текст/условие с фото.]`;
+                    payloadText = text || "Прочитай всё, что изображено на фото, и помоги по задаче.";
                 } else {
                     displayText = `${text || "Разбери прикреплённый файл:"}\n\n[Файл: ${currentItem.name}, ${currentItem.sizeLabel}]`;
                     payloadText = `${text || "Проанализируй содержимое файла и помоги по нему."}\n\n--- Файл: ${currentItem.name} (${currentItem.sizeLabel}) ---\n${currentItem.content}`;
@@ -1146,9 +1154,9 @@
                 role: "user",
                 displayText,
                 payloadText,
-                imagePreview
+                imagePreview,
+                visionDataUrl
             });
-            saveChatsState();
             renderAll();
 
             const tempAi = createMessageElement("assistant", "Анализирую запрос...");
@@ -1165,7 +1173,7 @@
                     body: JSON.stringify({
                         model: GROQ_MODEL,
                         messages: buildApiMessages(activeChat),
-                        temperature: 0.7
+                        temperature: 0.6
                     })
                 });
 
@@ -1185,11 +1193,9 @@
                     displayText: reply,
                     payloadText: reply
                 });
-                saveChatsState();
                 tempAi.body.innerHTML = renderMarkdown(reply);
             } catch (err) {
                 activeChat.messages.pop();
-                saveChatsState();
                 tempAi.body.innerHTML = `<span style="color: #f87171;">Ошибка ядра: ${escapeHtml(err.message)}</span>`;
             } finally {
                 isBusy = false;
@@ -1199,7 +1205,6 @@
             }
         }
 
-        loadChatsState();
         renderAll();
     </script>
 </body>
